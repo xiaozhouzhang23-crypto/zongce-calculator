@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>综测核算</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #fff;
+      --ink: #303133;
+      --text: #606266;
+      --muted: #909399;
+      --line: #ebeef5;
+      --blue: #3b6ff0;
+      --blue-soft: #ecf2fe;
+      --danger: #e85d5d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 220px;
+      flex: none;
+      background: #fff;
+      border-right: 1px solid #eef0f3;
+    }
+
+    .menu-label {
+      margin: 0;
+      padding: 18px 24px 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 12px 16px;
+    }
+
+    nav button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background .18s ease, color .18s ease;
+    }
+
+    nav button svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    nav button.on {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    nav button:not(.on):hover {
+      background: #f5f7fa;
+    }
+
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 20px 24px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 36px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .crumb svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .who {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="file"] {
+      height: 32px;
+      background: #fff;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      padding: 0 10px;
+    }
+
+    input[type="text"] {
+      width: 168px;
+    }
+
+    #newGpa {
+      width: 88px;
+    }
+
+    input[type="file"] {
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    input[type="file"]::file-selector-button {
+      height: 32px;
+      margin-right: 10px;
+      padding: 0 16px;
+      border: 1px solid #dcdfe6;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      border-color: #c0c4cc;
+      background: #fafafa;
+    }
+
+    .toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    button.primary,
+    button.text {
+      height: 32px;
+      border-radius: 16px;
+      padding: 0 16px;
+      cursor: pointer;
+      transition: background .18s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease;
+    }
+
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 2px 6px rgba(59, 111, 240, .28);
+    }
+
+    button.primary:hover {
+      background: #2f62e0;
+    }
+
+    button.primary:disabled {
+      opacity: .45;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    button.text {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #dcdfe6;
+    }
+
+    button.text:hover {
+      border-color: #c0c4cc;
+      color: var(--ink);
+      background: #fafafa;
+    }
+
+    button.link {
+      height: 28px;
+      border-radius: 14px;
+      padding: 0 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 0;
+      cursor: pointer;
+      transition: background .18s ease;
+    }
+
+    button.link:hover {
+      background: #dce7fd;
+    }
+
+    button.link.danger {
+      background: #fdeeee;
+      color: var(--danger);
+    }
+
+    button.link.danger:hover {
+      background: #fadada;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0, 21, 41, .05);
+      padding: 4px 16px 12px;
+      overflow-x: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 0;
+    }
+
+    .toolbar+.toolbar {
+      padding-top: 0;
+    }
+
+    .checks {
+      color: var(--text);
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat {
+      color: var(--text);
+    }
+
+    .stat b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      background: #fafafa;
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    td.ops {
+      white-space: nowrap;
+    }
+
+    td.ops select {
+      height: 30px;
+      margin-right: 4px;
+    }
+
+    .status {
+      color: var(--blue);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 10px;
+    }
+
+    .search {
+      width: min(280px, 100%);
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 2px 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pager select {
+      width: 72px;
+      color: var(--text);
+    }
+
+    .pg-btns {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .pg {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #e4e7ed;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+
+    .pg:not(:disabled):not(.on):hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .pg.on {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(59, 111, 240, .28);
+    }
+
+    .pg:disabled {
+      opacity: .4;
+      cursor: default;
+    }
+
+    .rule {
+      color: var(--text);
+    }
+
+    .application-layout {
+      display: grid;
+      grid-template-columns: 170px minmax(320px, 1fr) 240px;
+      gap: 18px;
+      align-items: start;
+      padding: 16px 0;
+    }
+
+    .application-nav {
+      display: block;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .application-nav button {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      border: 0;
+      background: #fff;
+      padding: 14px 10px;
+      color: var(--text);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .application-nav button.on,
+    .application-subnav button.on {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .application-nav small {
+      color: var(--muted);
+    }
+
+    .application-content,
+    .apply-summary {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .application-content h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    .application-content h3,
+    .apply-summary h3,
+    .management-grid h3 {
+      font-size: 15px;
+      margin: 0 0 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .assessment-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .application-content label,
+    .management-grid label {
+      display: block;
+      margin: 12px 0;
+      color: var(--text);
+    }
+
+    .application-content input:not([type=file]),
+    .application-content select,
+    .management-grid input:not([type=file]),
+    .management-grid select {
+      display: block;
+      width: 100%;
+      height: 36px;
+      margin-top: 7px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      padding: 0 10px;
+      background: white;
+    }
+
+    .application-content input[type=file],
+    .management-grid input[type=file] {
+      display: block;
+      margin: 8px 0;
+      max-width: 100%;
+    }
+
+    .application-content details,
+    .apply-summary details {
+      margin: 10px 0;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--blue);
+    }
+
+    .note {
+      padding: 12px 14px;
+      background: #f7f8fa;
+      color: var(--text);
+      border-radius: 5px;
+      margin: 14px 0;
+    }
+
+    .note p {
+      margin: 6px 0;
+    }
+
+    .application-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 15px 0;
+    }
+
+    .application-subnav button {
+      padding: 7px 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .application-form-grid,
+    .management-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+
+    .management-grid {
+      margin: 16px 0;
+      gap: 20px;
+    }
+
+    .management-grid>section {
+      border: 1px solid var(--line);
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .application-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .score-number {
+      font-size: 26px;
+      font-weight: 600;
+    }
+
+    .score-number small {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      color: var(--text);
+    }
+
+    .score-line b {
+      font-weight: 500;
+    }
+
+    .apply-summary hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .application-records {
+      margin-top: 24px;
+    }
+
+    .record-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .attachment {
+      display: inline-flex;
+      margin: 4px 4px 4px 0;
+      max-width: 100%;
+    }
+
+    .attachment button {
+      height: auto;
+      overflow-wrap: anywhere;
+    }
+
+    .progress-item {
+      display: inline-block;
+      padding: 6px 10px;
+      background: #f7f8fa;
+      border-radius: 4px;
+      margin: 4px;
+    }
+
+    #recordDialog {
+      width: min(760px, 92vw);
+      max-height: 85vh;
+      border: 1px solid #dcdfe6;
+      border-radius: 10px;
+      padding: 24px;
+      overflow: auto;
+    }
+
+    #recordDialog::backdrop {
+      background: rgba(0, 0, 0, .25);
+    }
+
+    #recordDialog h2 {
+      font-size: 18px;
+    }
+
+    @media(max-width:1150px) {
+      .application-layout {
+        grid-template-columns: 150px minmax(300px, 1fr);
+      }
+
+      .apply-summary {
+        grid-column: 1/-1;
+      }
+    }
+
+    @media(max-width:760px) {
+      aside {
+        width: 140px;
+      }
+
+      .workspace {
+        padding: 12px;
+      }
+
+      .application-layout,
+      .management-grid,
+      .application-form-grid {
+        display: block;
+      }
+
+      .application-nav {
+        display: flex;
+        overflow: auto;
+        margin-bottom: 14px;
+      }
+
+      .application-nav button {
+        min-width: 130px;
+      }
+
+      .apply-summary {
+        margin-top: 14px;
+      }
+
+      .page-head {
+        flex-wrap: wrap;
+      }
+    }
+
+    #applicationMessage {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      background: #303133;
+      color: white;
+      border-radius: 8px;
+      z-index: 1000;
+      max-width: 90vw;
+    }
+
+    #appealDialog {
+      width: min(520px, 90vw);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    #appealDialog textarea {
+      display: block;
+      width: 100%;
+      min-height: 100px;
+      margin-top: 8px;
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+    }
+
+    .login-card {
+      width: min(420px, 100%);
+      padding: 36px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+
+    .login-brand svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .login-card h1 {
+      font-size: 24px;
+    }
+
+    .login-card p {
+      margin: 8px 0 20px;
+    }
+
+    #loginForm label {
+      display: block;
+      margin: 18px 0 8px;
+    }
+
+    #loginForm input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: white;
+    }
+
+    #loginForm input:focus {
+      outline: 2px solid var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    #loginForm .login-error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 20px;
+      margin: 10px 0;
+    }
+
+    button.login-submit {
+      width: 100%;
+      height: 42px;
+      border-radius: 6px;
+    }
+
+    .identity {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* ===== AI 答疑悬浮球 ===== */
+    .ai-float {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4c7dff 0%, #2b5be6 100%);
+      box-shadow: 0 6px 20px rgba(59, 111, 240, .45), 0 0 0 1px rgba(255, 255, 255, .15);
+      cursor: grab;
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .2s ease, box-shadow .2s ease;
+      user-select: none;
+    }
+
+    .ai-float:hover {
+      transform: scale(1.06);
+      box-shadow: 0 10px 28px rgba(59, 111, 240, .55);
+    }
+
+    .ai-float:active {
+      cursor: grabbing;
+    }
+
+    .ai-float svg {
+      width: 28px;
+      height: 28px;
+      fill: #fff;
+      pointer-events: none;
+    }
+
+    .ai-float.pulse::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(76, 125, 255, .5);
+      animation: aiPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes aiPulse {
+      0% {
+        transform: scale(.85);
+        opacity: .8;
+      }
+
+      100% {
+        transform: scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    /* 答疑面板 */
+    .ai-chat {
+      position: fixed;
+      right: 24px;
+      bottom: 92px;
+      width: 380px;
+      max-height: 560px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(0, 21, 41, .18);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #eef0f3;
+      transform-origin: bottom right;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .ai-chat.hidden {
+      opacity: 0;
+      transform: scale(.92) translateY(8px);
+      pointer-events: none;
+    }
+
+    .ai-chat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #4c7dff 0%, #2b5be6 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .ai-chat-head .ai-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-chat-head .ai-logo svg {
+      width: 16px;
+      height: 16px;
+      fill: #fff;
+    }
+
+    .ai-chat-head .ai-close {
+      margin-left: auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .15);
+      border: 0;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .18s;
+    }
+
+    .ai-chat-head .ai-close:hover {
+      background: rgba(255, 255, 255, .3);
+    }
+
+    .ai-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fafbfd;
+      min-height: 200px;
+      max-height: 420px;
+    }
+
+    .ai-msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .ai-msg.ai {
+      align-self: flex-start;
+      background: #ecf2fe;
+      color: #303133;
+      border-top-left-radius: 4px;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #4c7dff, #2b5be6);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .ai-msg.loading {
+      background: #ecf2fe;
+      align-self: flex-start;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 12px 16px;
+    }
+
+    .ai-msg.loading span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3b6ff0;
+      animation: aiDot 1.4s infinite ease-in-out;
+    }
+
+    .ai-msg.loading span:nth-child(2) {
+      animation-delay: .2s;
+    }
+
+    .ai-msg.loading span:nth-child(3) {
+      animation-delay: .4s;
+    }
+
+    @keyframes aiDot {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(.6);
+        opacity: .4;
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .ai-quick {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-quick button {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid #dcdfe6;
+      background: #fff;
+      color: #606266;
+      cursor: pointer;
+      transition: all .18s;
+    }
+
+    .ai-quick button:hover {
+      border-color: #3b6ff0;
+      color: #3b6ff0;
+      background: #ecf2fe;
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #ebeef5;
+      background: #fff;
+    }
+
+    .ai-input-row textarea {
+      flex: 1;
+      resize: none;
+      height: 40px;
+      max-height: 120px;
+      border: 1px solid #dcdfe6;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-family: inherit;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color .18s;
+    }
+
+    .ai-input-row textarea:focus {
+      border-color: #3b6ff0;
+    }
+
+    .ai-input-row button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, #4c7dff, #2b5be6);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      transition: transform .18s, opacity .18s;
+    }
+
+    .ai-input-row button:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+
+    .ai-input-row button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .ai-input-row button svg {
+      width: 18px;
+      height: 18px;
+      fill: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <section id="loginPage" class="login-page">
+    <div class="login-card">
+      <div class="login-brand"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 9 9-5 9 5-9 5-9-5Zm3 4v5c4 3 8 3 12 0v-5M21 9v8" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linejoin="round" />
+        </svg><span>综测核算</span></div>
+      <h1>欢迎登录</h1>
+      <p class="muted">2025–2026 学年 · 经济学院</p>
+      <form id="loginForm">
+        <label for="loginUsername">账号</label><input id="loginUsername" name="username" type="text" placeholder="请输入账号"
+          autocomplete="username" required>
+        <label for="loginPassword">密码</label><input id="loginPassword" name="password" type="password"
+          placeholder="请输入密码" autocomplete="current-password" required>
+        <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
+        <button class="primary login-submit" type="submit">登录</button>
+      </form>
+    </div>
+  </section>
+  <div class="layout" id="workspace" hidden>
+    <aside>
+      <p class="menu-label">主菜单</p>
+      <nav id="nav"></nav>
+    </aside>
+    <section class="workspace">
+      <div class="page-head">
+        <h1 id="pageTitle">绩点</h1>
+        <div class="crumb" id="crumb"></div>
+        <div class="who">
+          <span id="currentIdentity" class="identity"></span>
+          <button id="logout" class="text" type="button">退出登录</button>
+          <button id="reset" class="text" type="button">重置</button>
+        </div>
+      </div>
+      <div class="card" id="main"></div>
+    </section>
+  </div>
+  <script>
+    window.CLASS_INFO = {
+      "className": "金融科技鲲鹏2501",
+      "college": "经济学院",
+      "major": "金融科技",
+      "year": "2025-2026",
+      "quota": {
+        "国家奖学金": 1,
+        "国家励志奖学金": 3,
+        "校一等奖学金": 2,
+        "校二等奖学金": 4,
+        "校三等奖学金": 11
+      },
+      "students": [
+        {
+          "id": "S01",
+          "name": "学生01",
+          "row": 1,
+          "gpa": 3.753,
+          "gpaSheet": 3.753
+        },
+        {
+          "id": "S02",
+          "name": "学生02",
+          "row": 2,
+          "gpa": 3.319,
+          "gpaSheet": 3.319
+        },
+        {
+          "id": "S03",
+          "name": "学生03",
+          "row": 3,
+          "gpa": 2.84,
+          "gpaSheet": 2.84
+        },
+        {
+          "id": "S04",
+          "name": "学生04",
+          "row": 4,
+          "gpa": 2.835,
+          "gpaSheet": 2.835
+        },
+        {
+          "id": "S05",
+          "name": "学生05",
+          "row": 5,
+          "gpa": 2.817,
+          "gpaSheet": 2.817
+        },
+        {
+          "id": "S06",
+          "name": "学生06",
+          "row": 6,
+          "gpa": 3.337,
+          "gpaSheet": 3.337
+        },
+        {
+          "id": "S07",
+          "name": "学生07",
+          "row": 7,
+          "gpa": 3.109,
+          "gpaSheet": 3.109
+        },
+        {
+          "id": "S08",
+          "name": "学生08",
+          "row": 8,
+          "gpa": 2.819,
+          "gpaSheet": 2.819
+        },
+        {
+          "id": "S09",
+          "name": "学生09",
+          "row": 9,
+          "gpa": 2.593,
+          "gpaSheet": 2.593
+        },
+        {
+          "id": "S10",
+          "name": "学生10",
+          "row": 10,
+          "gpa": 3.768,
+          "gpaSheet": 3.768
+        },
+        {
+          "id": "S11",
+          "name": "学生11",
+          "row": 11,
+          "gpa": 3.638,
+          "gpaSheet": 3.638
+        },
+        {
+          "id": "S12",
+          "name": "学生12",
+          "row": 12,
+          "gpa": 3.322,
+          "gpaSheet": 3.322
+        },
+        {
+          "id": "S13",
+          "name": "学生13",
+          "row": 13,
+          "gpa": 3.324,
+          "gpaSheet": 3.324
+        },
+        {
+          "id": "S14",
+          "name": "学生14",
+          "row": 14,
+          "gpa": 2.494,
+          "gpaSheet": 2.494
+        },
+        {
+          "id": "S15",
+          "name": "学生15",
+          "row": 15,
+          "gpa": 2.89,
+          "gpaSheet": 2.89
+        },
+        {
+          "id": "S16",
+          "name": "学生16",
+          "row": 16,
+          "gpa": 2.829,
+          "gpaSheet": 2.829
+        },
+        {
+          "id": "S17",
+          "name": "学生17",
+          "row": 17,
+          "gpa": 3.025,
+          "gpaSheet": 3.025
+        },
+        {
+          "id": "S18",
+          "name": "学生18",
+          "row": 18,
+          "gpa": 2.794,
+          "gpaSheet": 2.794
+        },
+        {
+          "id": "S19",
+          "name": "学生19",
+          "row": 19,
+          "gpa": 2.466,
+          "gpaSheet": 3.426
+        },
+        {
+          "id": "S20",
+          "name": "学生20",
+          "row": 20,
+          "gpa": 3.111,
+          "gpaSheet": 3.906
+        },
+        {
+          "id": "S21",
+          "name": "学生21",
+          "row": 21,
+          "gpa": 2.867,
+          "gpaSheet": 2.867
+        },
+        {
+          "id": "S22",
+          "name": "学生22",
+          "row": 22,
+          "gpa": 3.33,
+          "gpaSheet": 3.33
+        },
+        {
+          "id": "S23",
+          "name": "学生23",
+          "row": 23,
+          "gpa": 2.619,
+          "gpaSheet": 2.619
+        },
+        {
+          "id": "S24",
+          "name": "学生24",
+          "row": 24,
+          "gpa": 3.443,
+          "gpaSheet": 3.443
+        },
+        {
+          "id": "S25",
+          "name": "学生25",
+          "row": 25,
+          "gpa": 2.937,
+          "gpaSheet": 2.937
+        },
+        {
+          "id": "S26",
+          "name": "学生26",
+          "row": 26,
+          "gpa": 3.349,
+          "gpaSheet": 3.349
+        },
+        {
+          "id": "S27",
+          "name": "学生27",
+          "row": 27,
+          "gpa": 3.151,
+          "gpaSheet": 3.151
+        },
+        {
+          "id": "S28",
+          "name": "学生28",
+          "row": 28,
+          "gpa": 2.754,
+          "gpaSheet": 2.754
+        },
+        {
+          "id": "S29",
+          "name": "学生29",
+          "row": 29,
+          "gpa": 2.687,
+          "gpaSheet": 2.687
+        },
+        {
+          "id": "S30",
+          "name": "学生30",
+          "row": 30,
+          "gpa": 3.341,
+          "gpaSheet": 3.341
+        },
+        {
+          "id": "S31",
+          "name": "学生31",
+          "row": 31,
+          "gpa": 3.605,
+          "gpaSheet": 3.605
+        },
+        {
+          "id": "S32",
+          "name": "学生32",
+          "row": 32,
+          "gpa": 3.284,
+          "gpaSheet": 3.284
+        },
+        {
+          "id": "S33",
+          "name": "学生33",
+          "row": 33,
+          "gpa": 2.767,
+          "gpaSheet": 2.767
+        },
+        {
+          "id": "S34",
+          "name": "学生34",
+          "row": 34,
+          "gpa": 2.915,
+          "gpaSheet": 2.915
+        }
+      ]
+    };
+
+  </script>
+  <script>
+    (function (root, factory) {
+      var api = factory();
+      if (typeof module !== "undefined" && module.exports) module.exports = api;
+      root.ZC = api;
+    })(typeof globalThis !== "undefined" ? globalThis : this, function () {
+      function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+      function academic(gpa) {
+        if (gpa === "" || gpa == null || !Number.isFinite(Number(gpa))) return null;
+        return round2(Math.min(Math.max(((Number(gpa) - 1) * 10 + 60) * 0.7, 0), 70));
+      }
+      var SPORT = { 国家级: [3, 2.5, 2, 1.5], 省级: [2, 1.5, 1, .8], 校级: [1, .8, .6, .4], 院级: [.5, .4, .3, 0], 年级: [.3, .2, .1, 0] };
+      var CONTEST = { 国家级: [3, 2.5, 2], 省级: [2, 1.5, 1], 校级: [1, .8, .5], 院级: [.5, .3, .1] };
+      var RANKS = ["一等奖", "二等奖", "三等奖", "四等奖"];
+      var WORK = { 一档: [1, .8, .6], 二档: [.8, .6, .4], 三档: [.6, .4, .3] };
+      var PENALTIES = { 年级通报批评: .2, 学院通报批评: .5, 学校通报批评: 1, 警告: 2, 严重警告: 4, 记过: 6, 留校察看: 8 };
+      var STARTUP = [1, 2, 1, 4, 5, 3, 3, 4, 5, 2, 3, 4];
+      function grade(value, points) { var i = ['A', 'B', 'C', 'D'].indexOf(value); return i < 0 ? 0 : points[i]; }
+      function itemPoints(a) {
+        if (!a) return 0;
+        var level = a.level, rank = a.rank === '特等奖' ? '一等奖' : a.rank;
+        if (a.category === '思想道德') return round2((a.grades || []).reduce(function (sum, g, i) { return sum + grade(g, i % 2 === 0 ? [2, 1.7, 1.2, .5] : [1, .8, .6, .3]); }, 0));
+        if (a.category === '健康素质') return round2(({ 优秀: 2, 良好: 1.5, 合格: 1, 不合格: 0 }[(a.grades || [])[0]] || 0) + grade((a.grades || [])[1], [3, 2.5, 1.8, .8]));
+        if (a.category === '美育素质') return round2((a.grades || []).reduce(function (sum, g) { return sum + grade(g, [2.5, 2.1, 1.5, .7]); }, 0));
+        if (a.category === '劳动素质' || a.category === '劳动观念') return grade((a.grades || [])[0], [2.5, 2.1, 1.5, .7]);
+        if (a.category === '处罚扣分') return PENALTIES[level] || 0;
+        if (a.category === '创业经营') return level === '' || level == null ? 0 : STARTUP[Number(level)] || 0;
+        if (a.category === '荣誉称号') return { 国家级: 4, 省级: 3, 校级: 2, '4分档': 4, '3分档': 3, '2分档': 2, '1分档': 1 }[level] || 0;
+        if (a.category === '通报表扬') return { 校级: 1, 学院: .5, 学院级: .5, 年级: .2 }[level] || 0;
+        if (a.category === '体育比赛' || a.category === '文艺活动') return round2(((SPORT[level] || [])[RANKS.indexOf(rank)] || 0) * (a.team === false || a.lead ? 1 : .5));
+        if (a.category === '学习竞赛') return (CONTEST[level] || [])[RANKS.indexOf(rank)] || 0;
+        if (a.category === '学术论文') return a.firstAuthor === false ? 0 : { 核心期刊: 3, 一般期刊: 1, '3分档': 3, '1分档': 1 }[level] || 0;
+        if (a.category === '科研成果') return { 国家级: 3, 省级: 2, 校级: 1, '3分档': 3, '2分档': 2, '1分档': 1 }[level] || 0;
+        if (a.category === '专利') return a.authorized === false ? 0 : { 发明专利: 2, 实用新型: 1 }[level] || 0;
+        if (a.category === '英语六级') return a.currentYear === false ? 0 : .5;
+        if (a.category === '社会工作') return (WORK[level] || [])[['优秀', '良好', '合格'].indexOf(a.fullTerm === false ? '合格' : rank)] || 0;
+        if (a.category === '文明宿舍') { var d = { 校级标兵宿舍: .3, 校级文明宿舍: .2, 院级文明宿舍: .1, 标兵宿舍: .3, '文明宿舍0.2档': .2, '文明宿舍0.1档': .1 }[level] || 0; return d ? round2(d + (a.lead ? .1 : 0)) : 0; }
+        if (a.category === '素质拓展基本分') return basic(a.flags);
+        return 0;
+      }
+      function basic(flags) { var yes = (flags || []).filter(Boolean).length; return yes ? round2(Math.min(yes * .2 + .2, 1)) : 0; }
+      function latest(list, cat) { return list.find(function (a) { return a.category === cat; }); }
+      function summarize(baseFlags, awards) {
+        var passed = (awards || []).filter(function (a) { return a.status === '通过'; });
+        var baseRecord = latest(passed, '素质拓展基本分');
+        var base = basic(baseRecord ? baseRecord.flags : baseFlags), spiritHigh = 0, honor = 0, noticeHigh = 0, notice = 0, work = 0, dorm = 0, sportHigh = 0, sportLow = 0, startup = 0;
+        var contest = {}, research = {};
+        var explanations = {};
+        passed.forEach(function (a) {
+          var p = itemPoints(a), key;
+          if (a.category === '荣誉称号') { if (['国家级', '省级', '4分档', '3分档'].indexOf(a.level) >= 0) spiritHigh += p; else honor += p; }
+          if (a.category === '通报表扬') { if (a.level === '校级') noticeHigh += p; else notice += p; }
+          if (a.category === '社会工作') work = Math.max(work, p);
+          if (a.category === '文明宿舍') dorm = Math.max(dorm, p);
+          if (a.category === '体育比赛' || a.category === '文艺活动') { if (a.level === '院级' || a.level === '年级') sportLow += p; else sportHigh += p; }
+          if (a.category === '学习竞赛') { key = (a.project || a.title || a.id).replace(/\s/g, ''); contest[key] = Math.max(contest[key] || 0, p); }
+          if (['学术论文', '科研成果', '专利', '英语六级'].indexOf(a.category) >= 0) { key = a.category === '英语六级' ? '英语六级' : (a.project || a.title || a.id).replace(/\s/g, ''); research[key] = Math.max(research[key] || 0, p); }
+          if (a.category === '创业经营') startup += p;
+        });
+        function sumMap(m) { return Object.keys(m).reduce(function (sum, k) { return sum + m[k]; }, 0); }
+        var spirit = round2(spiritHigh + Math.min(honor + noticeHigh + Math.min(notice, 1), 2));
+        var sport = round2(sportHigh + Math.min(sportLow, .5)), contestSum = round2(sumMap(contest)), researchSum = round2(sumMap(research));
+        var rewardRaw = round2(work + spirit + dorm + sport + contestSum + researchSum + startup), reward = Math.min(rewardRaw, 5);
+        var moral = itemPoints(latest(passed, '思想道德')), health = itemPoints(latest(passed, '健康素质')), aesthetic = itemPoints(latest(passed, '美育素质'));
+        var labor = round2(itemPoints(latest(passed, '劳动素质')) + itemPoints(latest(passed, '劳动观念')));
+        // The workbook has one yes/no cell per penalty type: repeated records of the same type count once.
+        var types = {}; passed.filter(function (a) { return a.category === '处罚扣分'; }).forEach(function (a) { types[a.level] = itemPoints(a); });
+        var penalty = round2(sumMap(types)), extension = round2(base + reward);
+        return { base: base, spirit: spirit, work: work, dorm: dorm, sport: sport, contest: contestSum, research: researchSum, startup: round2(startup), rewardRaw: rewardRaw, reward: reward, extension: extension, moral: moral, health: health, aesthetic: aesthetic, labor: labor, penalty: penalty, nonAcademic: round2(moral + health + aesthetic + labor + extension - penalty), disqualified: Object.keys(types).some(function (t) { return PENALTIES[t] >= 2; }) };
+      }
+      // Expose the existing table shape for callers that preview an individual award.
+      function tableObject(t) { var out = {}; Object.keys(t).forEach(function (k) { out[k] = {}; t[k].forEach(function (p, i) { out[k][RANKS[i]] = p; }); }); return out; }
+      return { round2: round2, academic: academic, itemPoints: itemPoints, summarize: summarize, SPORT: tableObject(SPORT), CONTEST: tableObject(CONTEST), PENALTIES: PENALTIES, STARTUP: STARTUP };
+    });
+
+  </script>
+  <script>
+    window.APPLICATION_GROUPS = [
+      {
+        "name": "思想道德",
+        "max": "15分",
+        "intro": "五个维度、十项自评；互评分数单独记录，当前表格公式未将其计入总分。",
+        "items": [
+          {
+            "title": "拥护中国共产党领导，加强思想政治理论学习，树立中国特色社会主义共同理想",
+            "scale": "A:2.0 B:1.7 C:1.2 D:0.5",
+            "criteria": [
+              "无任何反党言行，参与过3次以上政治理论学习",
+              "无任何反党言行，参与过2-3次政治理论学习",
+              "无任何反党言行，参与过1-2次政治理论学习",
+              "有任何反党言行，或仅参与过1次政治理论学习"
+            ]
+          },
+          {
+            "title": "积极参加学校组织的各项思想政治教育活动",
+            "scale": "A:1.0 B:0.8 C:0.6 D:0.3",
+            "criteria": [
+              "年级周会无缺勤记录或该学年总请假2次及以下",
+              "年级周会无缺勤记录或该学年总请假3-4次",
+              "年级周会无缺勤记录或该学年总请假5-6次",
+              "年级周会无故缺勤1次及以上或该学年总请假7次以上"
+            ]
+          },
+          {
+            "title": "遵守公民道德规范，践行社会主义核心价值观",
+            "scale": "A:2.0 B:1.7 C:1.2 D:0.5",
+            "criteria": [
+              "无不遵守公民道德规范和不符合社会主义核心价值观的言行",
+              "基本遵守公民道德规范",
+              "有少量不文明言行",
+              "有不遵守公民道德规范和不符合社会主义核心价值观的言行"
+            ]
+          },
+          {
+            "title": "诚实守信、恪守学术道德、不作弊、不剽窃",
+            "scale": "A:1.0 B:0.8 C:0.6 D:0.3",
+            "criteria": [
+              "无学术成果剽窃及考试违纪作弊行为",
+              "无考试违纪，但有作业抄袭行为",
+              "有1次考试违纪行为",
+              "有1次以上考试违纪作弊行为"
+            ]
+          },
+          {
+            "title": "团结同学，热爱集体、积极参与集体活动",
+            "scale": "A:2.0 B:1.7 C:1.2 D:0.5",
+            "criteria": [
+              "班集体活动无无故缺勤记录或学年集体活动请假1次及以下",
+              "班集体活动无无故缺勤记录或学年集体活动请假2次",
+              "班集体活动无无故缺勤记录或学年集体活动请假3次",
+              "有班集体活动无故缺勤记录或学年集体活动请假4次及以上"
+            ]
+          },
+          {
+            "title": "认真完成组织交代的任务，具备奉献精神",
+            "scale": "A:1.0 B:0.8 C:0.6 D:0.3",
+            "criteria": [
+              "积极主动完成组织交代的各项任务，表现突出",
+              "能按时完成组织交代的任务",
+              "基本能完成组织交代的任务",
+              "有拒绝组织交代任务，拒绝按时按量完成任务的言行"
+            ]
+          },
+          {
+            "title": "遵守课堂纪律，学习态度端正、刻苦、勇于创新",
+            "scale": "A:2.0 B:1.7 C:1.2 D:0.5",
+            "criteria": [
+              "迟到2次及以下或无早退、旷课（早晚自习）等行为",
+              "迟到2次以上5次以内或有1次早退、旷课行为",
+              "迟到5次以上8次以下或有2次早退、旷课行为",
+              "迟到8次以上或有3次及以上早退、旷课行为"
+            ]
+          },
+          {
+            "title": "积极参与素质教育、社会实践、学术科技活动",
+            "scale": "A:1.0 B:0.8 C:0.6 D:0.3",
+            "criteria": [
+              "参加各类素质教育讲座活动4次及以上",
+              "参加各类素质教育讲座活动3次",
+              "参加各类素质教育讲座活动2次",
+              "参加各类素质教育讲座活动1次"
+            ]
+          },
+          {
+            "title": "增强法治观念，遵守宪法、法律、法规",
+            "scale": "A:2.0 B:1.7 C:1.2 D:0.5",
+            "criteria": [
+              "无任何违法行为，主动学法守法",
+              "无任何违法行为",
+              "有轻微违法行为但未受处罚",
+              "有违法行为"
+            ]
+          },
+          {
+            "title": "遵守学校管理制度和行为规范",
+            "scale": "A:1.0 B:0.8 C:0.6 D:0.3",
+            "criteria": [
+              "无违反学校和年级相关管理规定的行为",
+              "有1次违反学校和年级相关管理规定的行为",
+              "有2次违反学校和年级相关管理规定的行为",
+              "有3次及以上违反学校和年级相关管理规定的行为"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "健康素质",
+        "max": "5分",
+        "intro": "体测等级 + 课外锻炼评价；分别上传对应记录。",
+        "items": [
+          {
+            "title": "体质健康",
+            "scale": "优秀:2 良好:1.5 合格:1 不合格:0",
+            "criteria": [
+              "优秀：体测成绩90分及以上",
+              "良好：体测成绩80-89分",
+              "合格：体测成绩60-79分",
+              "不合格：体测成绩60分以下"
+            ]
+          },
+          {
+            "title": "课外锻炼",
+            "scale": "A:3.0 B:2.5 C:1.8 D:0.8",
+            "criteria": [
+              "按时完成体测，积极参加早锻炼，表现优秀",
+              "按时完成体测，参加早锻炼情况良好",
+              "基本完成体测，参加早锻炼情况一般",
+              "未完成体测或很少参加早锻炼"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "美育素质",
+        "max": "5分",
+        "intro": "按两项标准选择等级，相关证明选传。",
+        "items": [
+          {
+            "title": "文明素养",
+            "scale": "A:2.5 B:2.1 C:1.5 D:0.7",
+            "criteria": [
+              "无不注重仪表、言谈、宿舍礼仪、课堂礼仪及其他公共礼仪的行为",
+              "基本注重公共礼仪，偶有不文明行为",
+              "有少量不文明行为，经提醒能改正",
+              "有穿拖鞋进教室或办公室、带早餐进教室等不文明行为，且屡教不改"
+            ]
+          },
+          {
+            "title": "审美素养",
+            "scale": "A:2.5 B:2.1 C:1.5 D:0.7",
+            "criteria": [
+              "无崇尚\"三俗\"，宣扬\"三俗\"的言行，审美情趣高雅",
+              "审美情趣健康，无低俗言行",
+              "偶尔接触低俗内容，但不宣扬",
+              "有崇尚\"三俗\"，宣扬\"三俗\"的言行"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "劳动素质",
+        "max": "5分",
+        "intro": "劳动观念由指定人员评定，学生只读；劳动表现由学生申报工时与材料。",
+        "items": [
+          {
+            "title": "劳动观念",
+            "scale": "A:2.5 B:2.1 C:1.5 D:0.7",
+            "criteria": [
+              "未缺少寝室或者班集体卫生清洁活动，劳动观念强",
+              "基本参加寝室或班集体卫生清洁活动",
+              "偶尔缺席卫生清洁活动",
+              "经常缺席卫生清洁活动，劳动观念淡薄"
+            ]
+          },
+          {
+            "title": "劳动表现",
+            "scale": "A:2.5 B:2.1 C:1.5 D:0.7",
+            "criteria": [
+              "学年志愿服务工时在20小时及以上",
+              "学年志愿服务工时在15-20小时",
+              "学年志愿服务工时在10-15小时",
+              "学年志愿服务工时在10小时以内"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "素质拓展",
+        "max": "6分",
+        "intro": "基本分最高1分，七类奖励合计最高5分。"
+      },
+      {
+        "name": "处罚扣分",
+        "max": "扣分项",
+        "intro": "建议由导员录入，学生查看文件并可提出异议；扣分与奖学金参评资格分别展示。"
+      }
+    ];
+
+  </script>
+  <script>
+    (function () {
+      'use strict';
+      window.createApplication = function (env) {
+        const G = window.APPLICATION_GROUPS, Z = window.ZC;
+        const sections = ['思想道德', '健康素质', '美育素质', '劳动素质', '素质拓展', '处罚扣分'];
+        const subs = ['基本分', '社会工作', '精神文明', '文明宿舍', '文体奖励', '学习竞赛', '学习科研', '创业经营'];
+        const startup = ['园区注册、担任法人且占股超51%', '法人企业营收超50万或年利润10万以上', '政府创业扶持资金', '省级高新技术企业', '国家级高新技术企业', '年度融资500万元以上', '区域性股权交易市场上市', '新三板上市', '主板上市', '地市级创新创业先进个人', '省部级创新创业先进个人', '国家级创新创业先进个人'];
+        const e = env.esc;
+        let section = 0, sub = 0, managerStudent = env.ui.stu, busy = 0, managerQuery = '', managerStatus = '';
+        function state() { const s = env.state(); s.applicationDrafts = s.applicationDrafts || {}; return s; }
+        function sid() { return env.ui.role === '学生' ? env.ui.stu : managerStudent; }
+        function key() { return sid() + ':' + section + ':' + (section === 4 ? sub : 0); }
+        function draft() { return state().applicationDrafts[key()] || (state().applicationDrafts[key()] = { fields: {}, attachments: {} }); }
+        function records(id) { return state().awards.filter(a => a.studentId === (id || sid())); }
+        function input(name, label, type = 'text', placeholder = '', required = true) { const v = draft().fields[name] || ''; return `<label>${e(label)}<input data-field="${name}" name="${name}" type="${type}" value="${e(v)}" placeholder="${e(placeholder)}" ${required ? 'required' : ''} ${type === 'number' ? 'min="0" step="0.1"' : ''}></label>`; }
+        function select(name, label, values, required = true) { const v = draft().fields[name] || ''; return `<label>${e(label)}<select data-field="${name}" name="${name}" ${required ? 'required' : ''}><option value="">请选择${e(label)}</option>${values.map(x => { let value = Array.isArray(x) ? x[0] : x, label = Array.isArray(x) ? x[1] : x; return `<option value="${e(value)}" ${v === String(value) ? 'selected' : ''}>${e(label)}</option>`; }).join('')}</select></label>`; }
+        function reusableFiles() { const all = records().flatMap(a => a.attachments || []).concat(Object.entries(state().applicationDrafts).filter(([k]) => k.startsWith(sid() + ':')).flatMap(([, d]) => Object.values(d.attachments || {}).flat())); return [...new Map(all.map(f => [f.id, f])).values()]; }
+        function files(slot, label = '支撑材料', required = true) { const list = draft().attachments[slot] || []; return `<div class="material"><label>${e(label)}${required ? '' : '（选传）'}<input type="file" data-upload="${slot}" multiple accept="image/*,.pdf,.doc,.docx"></label>${reusableFiles().filter(f => !list.some(x => x.id === f.id)).length ? '<label>复用已上传材料<select data-reuse="' + slot + '"><option value="">选择已有材料</option>' + reusableFiles().filter(f => !list.some(x => x.id === f.id)).map(f => '<option value="' + e(f.id) + '">' + e(f.name) + '</option>').join('') + '</select></label>' : ''}<div>${list.map(f => `<span class="attachment"><button type="button" class="link" data-file="${e(f.id)}">${e(f.name)}</button><button type="button" class="link danger" data-remove="${e(f.id)}" data-slot="${slot}" aria-label="移除${e(f.name)}">×</button></span>`).join('')}</div><small class="muted">材料保存在当前浏览器，可点击文件名查看或下载。</small></div>`; }
+        function notify(message) {
+          let box = document.getElementById('applicationMessage');
+          if (!box) { box = document.createElement('div'); box.id = 'applicationMessage'; box.setAttribute('role', 'status'); document.body.append(box); }
+          box.textContent = message; clearTimeout(notify.timer); notify.timer = setTimeout(() => box.remove(), 5000);
+        }
+        let db;
+        function database() { if (!db) db = new Promise((resolve, reject) => { const r = indexedDB.open('zongce-application-materials', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); }); return db; }
+        async function putFile(file) { const databaseHandle = await database(), id = crypto.randomUUID(); await new Promise((resolve, reject) => { const tx = databaseHandle.transaction('files', 'readwrite'); tx.objectStore('files').put(file, id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); }); return { id: id, name: file.name, type: file.type }; }
+        async function openFile(id) { try { const handle = await database(); const f = await new Promise((resolve, reject) => { const r = handle.transaction('files').objectStore('files').get(id); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); }); if (!f) throw Error('当前浏览器找不到该材料，请重新上传'); const url = URL.createObjectURL(f), a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); } catch (err) { notify(err.message || '材料读取失败'); } }
+        function summary(id, preview = false) { let awards = records(id); if (preview) { awards = awards.filter(a => ['通过', '待班委', '待年级委'].includes(a.status)).map(a => Object.assign({}, a, { status: '通过' })); } return Z.summarize(state().base[id] || [], awards); }
+        function overview() { const s = summary(sid()), p = summary(sid(), true); const rows = [['思想道德', 'moral', 15], ['健康素质', 'health', 5], ['美育素质', 'aesthetic', 5], ['劳动素质', 'labor', 5], ['素质拓展', 'extension', 6], ['处罚扣分', 'penalty', null]]; return `<aside class="apply-summary"><h3>分数概览</h3><div class="score-number">${s.nonAcademic.toFixed(2)} <small>/ 36 分</small></div><p class="muted">已认定非绩点分</p>${rows.map(r => `<div class="score-line"><span>${r[0]}</span><b>${r[1] === 'penalty' ? '−' : ''}${s[r[1]].toFixed(2)}${r[2] ? ' / ' + r[2] : ''}</b></div>`).join('')}<hr><p>待审核通过后预估：<b>${p.nonAcademic.toFixed(2)}</b></p><p>含绩点综合分：<b>${Z.round2(env.academic(sid()) + s.nonAcademic).toFixed(2)}</b> / 106</p><small class="muted">草稿不计分；未认定板块暂按0汇总，以明细状态为准。</small><details><summary>奖励分计分明细</summary>${[['社会工作', s.work], ['精神文明', s.spirit], ['文明宿舍', s.dorm], ['文体', s.sport], ['竞赛（同项目取高）', s.contest], ['科研（同成果取高）', s.research], ['创业', s.startup], ['奖励原始合计', s.rewardRaw], ['封顶后奖励', s.reward], ['基本分', s.base]].map(r => `<div class="score-line"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</details></aside>`; }
+        function readonlyLabor() { const r = records().find(a => a.category === '劳动观念' && a.status === '通过'); return `<div class="note"><b>劳动观念：${r ? '等级 ' + e(r.grades[0]) + ' · ' + Z.itemPoints(r) + ' 分' : '待指定人员录入'}</b><p>寝室长评分：${r ? e(r.peerScore) : '待录入'}。由班委核验录入，学生只读。</p></div>`; }
+        function rubric() { return G[section].items.map((item, i) => { const locked = section === 3 && i === 0, opts = section === 1 && i === 0 ? ['优秀', '良好', '合格', '不合格'] : ['A', 'B', 'C', 'D']; let html = `<section class="assessment-item"><h3>${i + 1}. ${e(item.title)}</h3><small class="muted">${e(item.scale)}</small>${locked ? readonlyLabor() : select('grade' + i, '自评等级', opts)}<details><summary>查看各等级标准</summary>${item.criteria.map((c, j) => `<p>${opts[j]}：${e(c)}</p>`).join('')}</details>`; if (section === 0) { const peer = records().find(a => a.category === '德育互评'); html += '<p class="muted">互评由班委录入，学生只读；不额外加权。' + (peer ? '板块互评：' + e(peer.peerScore) + '分' : '') + '</p>'; } else if (!locked) html += files('item' + i, '支撑材料', section !== 2); if (section === 3 && i === 1) html += input('hours', '学年志愿服务工时', 'number', '小时'); return html + '</section>'; }).join(''); }
+        function rewardForm() {
+          const f = draft().fields, levels = ['国家级', '省级', '校级', '院级']; let html = '';
+          if (sub === 0) return '<div class="note">满足0/1/2/3/4/5项，分别计0/0.4/0.6/0.8/1/1分；以审核通过结果计算。</div>' + ['公益性志愿服务', '年级以上校园文化活动', '院级以上讲座', '院级以上学术科技及竞赛活动', '不少于1500字心得或实践报告'].map((t, i) => `<section class="assessment-item"><h3>${i + 1}. ${t}</h3>${select('base' + i, '是否完成', ['是', '否'])}${f['base' + i] === '是' ? files('base' + i) : ''}</section>`).join('');
+          if (sub === 1) html = input('title', '职务名称') + input('organization', '任职组织') + select('level', '职务档次', [['一档', '一档：校/院主要负责人、班级负责人等'], ['二档', '二档：校/院其他干部、社团负责人等'], ['三档', '三档：社团及班委其他干部等']]) + select('rank', '考核结果', ['优秀', '良好', '合格']) + input('start', '任职开始日期', 'date') + input('date', '任职结束日期', 'date') + select('fullTerm', '任期是否满一年', ['是', '否']);
+          if (sub === 2) html = input('title', '荣誉 / 通报名称') + input('organization', '颁发单位') + select('category', '奖励类型', ['荣誉称号', '通报表扬']) + select('level', '奖励级别', f.category === '荣誉称号' ? ['国家级', '省级', '校级'] : f.category === '通报表扬' ? ['校级', '学院', '年级'] : []) + input('date', '获奖日期', 'date');
+          if (sub === 3) html = input('title', '宿舍号') + select('level', '宿舍奖项', ['校级标兵宿舍', '校级文明宿舍', '院级文明宿舍']) + select('lead', '是否宿舍长', ['是', '否']) + input('date', '获奖日期', 'date');
+          if (sub === 4 || sub === 5) { html = input('title', sub === 4 ? '比赛 / 活动名称' : '竞赛名称') + input('project', '项目归属', 'text', '同一项目不同级别的奖项填写相同名称'); if (sub === 4) html += select('category', '项目类型', ['体育比赛', '文艺活动']); html += select('level', '获奖级别', sub === 4 ? levels.concat('年级') : levels) + select('rank', '奖次', sub === 4 ? ['特等奖', '一等奖', '二等奖', '三等奖', '四等奖'] : ['特等奖', '一等奖', '二等奖', '三等奖']); if (sub === 4) { html += select('team', '是否集体项目', ['是', '否']); if (f.team === '是') html += select('lead', '是否主力 / 主演', ['是', '否']); } html += input('date', '获奖日期', 'date'); }
+          if (sub === 6) { html = select('category', '成果类型', ['学术论文', '科研成果', '英语六级', '专利']) + input('title', '成果名称') + input('project', '成果归属', 'text', '同一成果的不同奖项填写相同名称'); if (f.category === '学术论文') html += select('level', '期刊类别', ['核心期刊', '一般期刊']) + select('firstAuthor', '是否第一作者', ['是', '否']); if (f.category === '科研成果') html += select('level', '获奖级别', ['国家级', '省级', '校级']); if (f.category === '英语六级') html += select('passed', '是否通过', ['是', '否']); if (f.category === '专利') html += select('level', '专利类型', ['发明专利', '实用新型']) + input('patent', '专利号') + select('authorized', '是否已授权', ['是', '否']); html += input('date', '发表 / 通过 / 授权日期', 'date'); }
+          if (sub === 7) html = input('title', '企业名称') + select('level', '认定项目', startup.map((t, i) => [String(i), t + '（' + Z.STARTUP[i] + '分）'])) + input('facts', '对应事实说明', 'text', '股权、金额、荣誉或上市信息') + input('date', '认定日期', 'date');
+          const note = ['', '多职务取最高；任期不足一年按合格计分。', '国家/省级荣誉另计；其他精神文明合计≤2分，院+年级通报≤1分。', '多项取最高；宿舍长加0.1分。', '集体项目非主力/主演减半；院+年级体育文艺累计≤0.5。', '同一项目只计最高分，不同项目累计。', '论文仅第一作者，专利须授权，六级仅通过当学年；同成果取最高。', '需创业学院认定，逐项累计，最终受奖励分5分上限限制。'][sub];
+          return `<div class="note">${note}</div><div class="application-form-grid">${html}</div>${sub === 7 ? files('recognition', '创业学院认定材料') : ''}${files('award')}<p class="stat">单项预估：<b id="applicationPreview">${Z.itemPoints(buildRecord())}</b> 分（认定时另作取高与封顶）</p>`;
+        }
+        function buildRecord() { const f = draft().fields; let category = section < 4 ? sections[section] : ['素质拓展基本分', '社会工作', f.category, '文明宿舍', f.category, '学习竞赛', f.category, '创业经营'][sub]; const a = { category: category, title: f.title || category, level: f.level || '', rank: f.rank || '', project: f.project || '', date: f.date || '', fields: Object.assign({}, f), attachments: Object.values(draft().attachments).flat(), studentId: sid(), status: '待班委', source: '学生' }; if (section < 4) a.grades = G[section].items.map((_, i) => f['grade' + i]); if (section === 3) a.grades = [f.grade1]; if (section === 4 && sub === 0) a.flags = [0, 1, 2, 3, 4].map(i => f['base' + i] === '是'); a.lead = f.lead === '是'; a.team = f.team === '是'; a.fullTerm = f.fullTerm !== '否'; a.firstAuthor = f.firstAuthor !== '否'; a.authorized = f.authorized !== '否'; a.currentYear = f.date ? f.date >= '2025-09-01' && f.date < '2026-09-01' : false; return a; }
+        function recordList() { let list = records().filter(a => section === 5 ? a.category === '处罚扣分' : section < 4 ? a.category === sections[section] || section === 3 && a.category === '劳动观念' : !sections.slice(0, 4).concat(['劳动观念', '处罚扣分', '转专业绩点']).includes(a.category)); if (!list.length) return '<p class="muted">当前板块尚未提交。</p>'; return `<div class="application-records"><h3>申报记录</h3>${list.map(a => `<div class="record-line"><span><b>${e(a.title || a.category)}</b> · ${e(a.status)} · ${a.category === '处罚扣分' ? '−' : ''}${Z.itemPoints(a)} 分${a.reason ? ' · ' + e(a.reason) : ''}</span><div><button type="button" class="link" data-details="${e(a.id)}">明细 / 材料</button>${env.ui.role === '学生' && a.applicationKey && a.category !== '劳动观念' ? `<button type="button" class="link" data-edit-application="${e(a.id)}">修改重报</button>` : ''}${a.category === '处罚扣分' && env.ui.role === '学生' ? `<button type="button" class="link" data-appeal="${e(a.id)}">提出异议</button>` : ''}</div></div>`).join('')}</div>`; }
+        function render() { if (env.ui.role !== '学生') return manager(); return `<div class="application-layout"><nav class="application-nav">${G.map((g, i) => `<button type="button" data-section="${i}" class="${section === i ? 'on' : ''}">${g.name}<small>${g.max}</small></button>`).join('')}</nav><section class="application-content"><h2>${sections[section]}</h2><p class="muted">${e(G[section].intro)}</p>${section === 4 ? '<div class="application-subnav">' + subs.map((s, i) => `<button type="button" class="${sub === i ? 'on' : ''}" data-sub="${i}">${s}</button>`).join('') + '</div>' : ''}<form id="applicationForm">${section < 4 ? rubric() : section === 4 ? rewardForm() : '<div class="note">处罚由导员维护，学生只读；可在记录中提出异议。</div>'}${section !== 5 ? '<div class="application-actions"><button type="button" class="text" data-save-application>暂存草稿</button><button class="primary" type="submit">' + (draft().editId ? '修改后重新提交' : section === 4 && sub > 0 ? '添加申报' : '提交本板块') + '</button></div>' : ''}</form>${recordList()}</section>${overview()}</div>`; }
+        function managementList() {
+          const list = state().awards.filter(a => (!managerStatus || a.status === managerStatus) && (!managerQuery || [env.student(a.studentId).name, a.category, a.title, a.level, a.status].join(' ').includes(managerQuery.trim())));
+          return `<section class="application-content"><h3>全班申报记录</h3><div class="toolbar"><input type="text" id="managerSearch" aria-label="搜索全班申报" placeholder="搜索姓名、类别、内容" value="${e(managerQuery)}"><select id="managerStatus" aria-label="申报状态"><option value="">全部状态</option>${['待班委', '待年级委', '通过', '驳回', '已撤销'].map(s => `<option ${s === managerStatus ? 'selected' : ''}>${s}</option>`).join('')}</select><span class="muted">共${list.length}条</span></div>${list.map(a => `<div class="record-line"><span>${e(env.student(a.studentId).name)} · ${e(a.category)} · ${e(a.title)} · ${e(a.status)}</span><button type="button" class="link" data-details="${e(a.id)}">明细 / 材料</button></div>`).join('') || '<p class="muted">没有匹配的申报。</p>'}</section>`;
+        }
+        function manager() { const role = env.ui.role; const studentOptions = env.students.map(s => `<option value="${e(s.id)}" ${s.id === managerStudent ? 'selected' : ''}>${e(s.name)}</option>`).join(''); return `<div class="toolbar"><label>查看学生 <select id="applicationStudent">${studentOptions}</select></label><span class="muted">自评按板块审核；奖励按条目审核。材料可在明细中下载。</span></div>${role === '导员' ? env.counselor() : ''}<div class="management-grid"><section><h3>指定人员评分</h3><form id="staffGradeForm"><div class="application-form-grid"><label>评分项目<select name="type"><option>劳动观念</option><option>德育互评</option></select></label><label>评分（劳动0–2.5 / 互评0–15）<input name="peerScore" type="number" min="0" max="15" step="0.01" required></label><label>劳动观念评定等级<select name="grade"><option value="">请选择（德育互评可留空）</option>${['A', 'B', 'C', 'D'].map(g => `<option>${g}</option>`).join('')}</select></label></div><p class="muted">寝室长提供劳动评分，由班委核验后录入；德育互评只作审核参考。</p><button class="primary" type="submit">保存评分</button></form></section>${role === '导员' ? `<section><h3>处罚维护</h3><form id="penaltyForm"><div class="application-form-grid"><label>处罚类型<select name="level">${Object.keys(Z.PENALTIES).map(t => `<option>${t}</option>`).join('')}</select></label><label>文件 / 文号<input name="document" required></label><label>日期<input type="date" name="date" required></label><label>处分文件（选传）<input type="file" name="proof" accept="image/*,.pdf"></label></div><p class="muted">同类型只计一次；警告及以上影响参评资格。</p><button class="primary" type="submit">保存处罚</button></form></section>` : ''}</div><div class="application-content"><h3>${e(env.student(managerStudent).name)} · 申报进度</h3>${sections.map(c => { const r = records().find(a => a.category === c || (c === '素质拓展' && a.category === '素质拓展基本分')); return `<span class="progress-item">${c}：${r ? e(r.status) : '未填写'}</span>`; }).join('')}${records().map(a => `<div class="record-line"><span>${e(a.category)} · ${e(a.title)} · ${e(a.status)}${a.appeal ? ' · 异议：' + e(a.appeal) : ''}</span><div><button type="button" class="link" data-details="${e(a.id)}">明细 / 材料</button>${role === '导员' && a.category === '处罚扣分' ? `<button type="button" class="link danger" data-revoke-penalty="${e(a.id)}">撤销处罚</button>` : ''}</div></div>`).join('') || '<p class="muted">尚未申报。</p>'}</div>${overview()}${managementList()}`; }
+        async function submit(form) {
+          if (env.ui.role !== '学生') return; if (busy) { notify('材料正在保存，请稍后再提交'); return; } if (!form.reportValidity()) return; const d = draft(), f = d.fields;
+          const need = []; if (section < 4 && section !== 0 && section !== 2) G[section].items.forEach((_, i) => { if (!(section === 3 && i === 0)) need.push('item' + i); }); if (section === 4) { if (sub === 0) [0, 1, 2, 3, 4].forEach(i => { if (f['base' + i] === '是') need.push('base' + i); }); else need.push('award'); if (sub === 7) need.push('recognition'); }
+          if (need.some(k => !(d.attachments[k] || []).length)) { notify('请为已完成项目上传对应材料'); return; }
+          if (section === 4 && sub === 1 && f.start > f.date) { notify('任职结束日期不能早于开始日期'); return; }
+          if (section === 4 && sub === 6 && ((f.category === '学术论文' && f.firstAuthor === '否') || (f.category === '专利' && f.authorized !== '是') || (f.category === '英语六级' && (f.passed !== '是' || !buildRecord().currentYear)))) { notify('该成果不满足计分条件：论文须第一作者、专利须授权、六级须本学年通过'); return; }
+          const a = buildRecord(); const old = d.editId ? state().awards.find(x => x.id === d.editId) : section < 4 || sub === 0 ? records().find(x => x.category === a.category) : null;
+          if (old && (old.status === '待班委' || old.status === '待年级委')) { notify('当前项目正在审核，请等待结果后修改'); return; }
+          a.id = old ? old.id : crypto.randomUUID(); a.applicationKey = key(); a.draft = JSON.parse(JSON.stringify(d)); delete a.draft.editId; a.fileName = a.attachments.map(x => x.name).join('、'); a.reason = ''; a.trail = (old ? old.trail : []).concat([{ at: env.now(), actor: env.student(sid()).name, action: old ? '修改并重新提交' : '提交' }]);
+          if (!old && section === 4 && sub > 0 && records().some(x => x.status !== '驳回' && x.category === a.category && x.title === a.title && x.level === a.level && x.rank === a.rank)) { notify('已有相同申报，请查看记录后修改，避免重复计分'); return; }
+          if (old) Object.assign(old, a); else state().awards.unshift(a); delete state().applicationDrafts[key()]; env.save(); env.render(); notify('已提交，等待班委审核');
+        }
+        function details(id) { const a = state().awards.find(x => x.id === id); if (!a) return; const names = { title: '名称', organization: '组织 / 单位', level: '级别 / 档次', rank: '奖次 / 考核', project: '项目 / 成果归属', date: '日期', start: '任职开始', fullTerm: '任期满一年', grade0: '第1项自评', grade1: '第2项自评', hours: '志愿服务工时', team: '集体项目', lead: '主力 / 主演 / 宿舍长', firstAuthor: '第一作者', authorized: '已授权', patent: '专利号', facts: '事实说明', category: '类型', passed: '通过' }; let dialog = document.getElementById('recordDialog'); if (!dialog) { dialog = document.createElement('dialog'); dialog.id = 'recordDialog'; document.body.append(dialog); } dialog.innerHTML = `<h2>${e(a.category)} · ${e(a.status)}</h2><p>${e(a.title)} · 原始分 ${Z.itemPoints(a)}${a.status === '通过' ? '（认定汇总另作取高与封顶）' : '（尚未计入认定分）'}</p>${a.grades ? '<p>等级：' + a.grades.map(g => e(g || '未填')).join(' / ') + '</p>' : ''}${a.peerScore != null ? '<p>他人评分：' + e(a.peerScore) + '</p>' : ''}${Object.entries(a.fields || {}).map(([k, v]) => `<div class="score-line"><span>${e(names[k] || (/^grade\d+$/.test(k) ? '第' + (Number(k.slice(5)) + 1) + '项自评' : /^base\d+$/.test(k) ? '基本分第' + (Number(k.slice(4)) + 1) + '项' : k))}</span><b>${e(v)}</b></div>`).join('')}${a.flags ? '<p>基本分完成情况：' + a.flags.map((v, i) => (i + 1) + ':' + (v ? '是' : '否')).join('，') + '</p>' : ''}<p class="muted">计分规则：社会工作、宿舍取最高；竞赛按项目、科研按成果取最高；院级与年级文体累计≤0.5，奖励合计≤5。完整认定结果见分数概览。</p><h3>支撑材料</h3>${(a.attachments || []).map(f => `<button type="button" class="link" data-file="${e(f.id)}">${e(f.name)}</button>`).join('') || '<p class="muted">' + e(a.fileName ? '旧记录仅保留文件名：' + a.fileName + '，需重新上传才能下载。' : '此项未附材料') + '</p>'}<h3>审核记录</h3>${(a.trail || []).map(t => `<p>${e(t.at)} · ${e(t.actor)} · ${e(t.action)} ${e(t.note || '')}</p>`).join('')}<button type="button" class="text" data-close-dialog>关闭</button>`; dialog.showModal(); }
+        function install() {
+          document.addEventListener('input', ev => { if (ev.target.id === 'managerSearch') { managerQuery = ev.target.value; const position = ev.target.selectionStart; if (ev.isComposing) return; env.render(); const input = document.getElementById('managerSearch'); input.focus(); input.setSelectionRange(position, position); return; } if (ev.target.dataset.field) { draft().fields[ev.target.dataset.field] = ev.target.value; env.save(); const p = document.getElementById('applicationPreview'); if (p) p.textContent = Z.itemPoints(buildRecord()); } });
+          document.addEventListener('change', async ev => {
+            const t = ev.target; if (t.dataset.field) { draft().fields[t.dataset.field] = t.value; if (['category', 'team'].includes(t.dataset.field)) { if (t.dataset.field === 'category') { delete draft().fields.level; delete draft().fields.rank; } env.save(); env.render(); } else if (/^base/.test(t.dataset.field)) { env.save(); env.render(); } }
+            if (t.dataset.reuse && t.value) { const file = reusableFiles().find(f => f.id === t.value); if (file) { const slot = t.dataset.reuse; draft().attachments[slot] = (draft().attachments[slot] || []).concat(file); env.save(); env.render(); } }
+            if (t.dataset.upload) { const d = draft(), slot = t.dataset.upload, selected = Array.from(t.files); busy++; t.disabled = true; try { const refs = await Promise.all(selected.map(putFile)); d.attachments[slot] = (d.attachments[slot] || []).concat(refs); env.save(); if (document.contains(t)) env.render(); } catch (err) { notify('材料未保存，请重试或检查浏览器存储空间'); } finally { busy--; if (document.contains(t)) t.disabled = false; } }
+            if (t.id === 'managerStatus') { managerStatus = t.value; env.render(); } if (t.id === 'applicationStudent') { managerStudent = t.value; env.render(); }
+          });
+          document.addEventListener('compositionend', ev => { if (ev.target.id === 'managerSearch') ev.target.dispatchEvent(new Event('input', { bubbles: true })); });
+          document.addEventListener('submit', async ev => {
+            if (!['applicationForm', 'staffGradeForm', 'penaltyForm', 'appealForm'].includes(ev.target.id)) return; ev.preventDefault(); const form = ev.target; if (form.id === 'appealForm') { if (env.ui.role !== '学生') return; const f = new FormData(form), a = records().find(x => x.id === f.get('recordId')), reason = String(f.get('reason') || '').trim(); if (a && reason) { a.appeal = reason; a.trail.push({ at: env.now(), actor: env.student(sid()).name, action: '提出异议', note: reason }); env.save(); document.getElementById('appealDialog').close(); env.render(); notify('异议已提交，等待导员处理'); } return; } if (form.id === 'applicationForm') { await submit(form); return; } if (env.ui.role === '学生') return; const f = new FormData(form); if (!form.reportValidity()) return;
+            if (form.id === 'staffGradeForm') { if (!['班委', '年级委', '导员'].includes(env.ui.role)) return; const type = f.get('type'), score = Number(f.get('peerScore')); if (score > (type === '劳动观念' ? 2.5 : 15) || score < 0 || type === '劳动观念' && !f.get('grade')) { notify('请核对评分范围及劳动观念等级'); return; } const a = { id: crypto.randomUUID(), studentId: managerStudent, category: type, title: type, grades: [f.get('grade')], peerScore: score, status: '通过', source: env.ui.role, trail: [{ at: env.now(), actor: env.ui.role, action: '核验评分' }] }; state().awards.unshift(a); }
+            if (form.id === 'penaltyForm') { if (env.ui.role !== '导员') return; const attachments = []; try { const file = form.elements.proof.files[0]; if (file) attachments.push(await putFile(file)); } catch (err) { notify('文件保存失败，处罚未保存'); return; } state().awards.unshift({ id: crypto.randomUUID(), studentId: managerStudent, category: '处罚扣分', level: f.get('level'), title: f.get('document'), date: f.get('date'), attachments: attachments, status: '通过', source: '导员', trail: [{ at: env.now(), actor: '导员', action: '录入处罚' }] }); } env.save(); env.render();
+          });
+          document.addEventListener('click', ev => { const t = ev.target.closest('button'); if (!t) return; const d = t.dataset; if ('cancelAppeal' in d) document.getElementById('appealDialog').close(); if (d.section != null) { section = Number(d.section); env.render(); } if (d.sub != null) { sub = Number(d.sub); env.render(); } if ('saveApplication' in d) { env.save(); notify(busy ? '正在保存材料，完成后草稿会自动保存' : '草稿已保存，可继续填写'); } if (d.file) openFile(d.file); if (d.remove) { draft().attachments[d.slot] = draft().attachments[d.slot].filter(x => x.id !== d.remove); env.save(); env.render(); } if (d.details) details(d.details); if ('closeDialog' in d) document.getElementById('recordDialog').close(); if (d.editApplication && env.ui.role === '学生') { const a = records().find(x => x.id === d.editApplication); if (!a || !a.draft) return; if (a.status === '待班委' || a.status === '待年级委') { notify('审核中，请等待结果后修改'); return; } const parts = a.applicationKey.split(':'); section = Number(parts[1]); sub = Number(parts[2]); state().applicationDrafts[key()] = Object.assign(JSON.parse(JSON.stringify(a.draft)), { editId: a.id }); env.save(); env.render(); } if (d.appeal && env.ui.role === '学生') { const a = records().find(x => x.id === d.appeal); if (a) { let dialog = document.getElementById('appealDialog'); if (!dialog) { dialog = document.createElement('dialog'); dialog.id = 'appealDialog'; document.body.append(dialog); } dialog.innerHTML = '<form id="appealForm"><h3>处罚异议</h3><input type="hidden" name="recordId" value="' + e(a.id) + '"><label>异议原因<textarea name="reason" required maxlength="1000"></textarea></label><p><button class="primary" type="submit">提交异议</button> <button class="text" type="button" data-cancel-appeal>取消</button></p></form>'; dialog.showModal(); } } if (d.revokePenalty && env.ui.role === '导员') { const a = state().awards.find(x => x.id === d.revokePenalty); if (a && a.category === '处罚扣分') { a.status = '已撤销'; a.trail.push({ at: env.now(), actor: '导员', action: '撤销处罚' }); env.save(); env.render(); } } });
+        }
+        install(); return { render: render, summary: summary, details: details };
+      };
+    })();
+
+  </script>
+  <script>
+    (function (root, factory) {
+      var auth = factory();
+      if (typeof module !== 'undefined' && module.exports) module.exports = auth;
+      root.AppAuth = auth;
+    })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+      var SESSION_KEY = 'zongce-demo-session-v1';
+      var accounts = [
+        { username: 'zarchary', role: '导员', name: 'zarchary' },
+        { username: 'class', role: '班委', name: '班委' },
+        { username: 'grade', role: '年级委', name: '年级委' },
+        { username: 'student', role: '学生', name: '学生01', studentId: 'S01' }
+      ];
+      function find(username) { return accounts.find(function (a) { return a.username === username; }) || null; }
+      function login(username, password, storage) {
+        var account = find(String(username || '').trim());
+        if (!account || password !== 'demo1234') return null;
+        storage.setItem(SESSION_KEY, account.username);
+        return account;
+      }
+      function restore(storage) { return find(storage.getItem(SESSION_KEY)); }
+      function logout(storage) { storage.removeItem(SESSION_KEY); }
+      return { login: login, restore: restore, logout: logout };
+    });
+
+  </script>
+  <script>
+    (function () {
+      var INFO = window.CLASS_INFO;
+      var ZC = window.ZC;
+      var KEY = "zongce-demo-kj2501-v2";
+      var TABS = [
+        ["gpa", "绩点"],
+        ["apply", "申报"],
+        ["review", "审核"],
+        ["rules", "规则"],
+        ["quota", "名额"]
+      ];
+      var CATS = [
+        { id: "荣誉称号", levels: ["4分档", "3分档", "2分档", "1分档"], ranks: [], lead: false },
+        { id: "通报表扬", levels: ["学院", "年级"], ranks: [], lead: false },
+        { id: "体育比赛", levels: ["国家级", "省级", "校级", "院级", "年级"], ranks: ["一等奖", "二等奖", "三等奖", "四等奖"], lead: true, leadLabel: "主力" },
+        { id: "文艺活动", levels: ["国家级", "省级", "校级", "院级", "年级"], ranks: ["一等奖", "二等奖", "三等奖", "四等奖"], lead: true, leadLabel: "主演" },
+        { id: "学习竞赛", levels: ["国家级", "省级", "校级", "院级"], ranks: ["一等奖", "二等奖", "三等奖"], lead: false },
+        { id: "学术论文", levels: ["3分档", "1分档"], ranks: [], lead: false },
+        { id: "科研成果", levels: ["3分档", "2分档", "1分档"], ranks: [], lead: false },
+        { id: "专利", levels: ["发明专利", "实用新型"], ranks: [], lead: false },
+        { id: "英语六级", levels: [], ranks: [], lead: false, titleOptional: true },
+        { id: "社会工作", levels: ["一档", "二档", "三档"], ranks: ["优秀", "良好", "合格"], lead: false, levelLabel: "职务档", rankLabel: "考核" },
+        { id: "文明宿舍", levels: ["标兵宿舍", "文明宿舍0.2档", "文明宿舍0.1档"], ranks: [], lead: true, leadLabel: "宿舍长" }
+      ];
+      var BASE_ITEMS = ["公益性志愿服务", "年级以上校园文化活动", "院级以上人文或学术讲座", "院级以上学术、科技或竞赛", "1500字学习心得或实践报告"];
+      var REASONS = ["级别不符", "材料不清", "不在加分目录", "重复申报", "超过封顶"];
+      var RULES = [
+        { q: "科学文化", t: "ROUND(MIN(MAX(((平均学分绩点 - 1) × 10 + 60) × 70%, 0), 70), 2)" },
+        { q: "基本分", t: "五项各 0.2。未填 0。已填为 MIN(已得项之和 + 0.2, 1)" },
+        { q: "通报表扬 / 荣誉称号", t: "国家/省级荣誉4/3，单独累计；校级荣誉2，校级通报1，学院/年级通报0.5/0.2。院+年级通报≤1，其余精神文明≤2；最终奖励合计≤5" },
+        { q: "社会工作", t: "只取最高。一档 1 / 0.8 / 0.6，二档 0.8 / 0.6 / 0.4，三档 0.6 / 0.4 / 0.3" },
+        { q: "宿舍", t: "标兵 0.3，文明 0.2 / 0.1。宿舍长 +0.1。多项只取最高" },
+        { q: "文体", t: "国家级 3 / 2.5 / 2 / 1.5，省级 2 / 1.5 / 1 / 0.8，校级 1 / 0.8 / 0.6 / 0.4，院级 0.5 / 0.4 / 0.3 / 0，年级 0.3 / 0.2 / 0.1 / 0。非主力或主演 ×0.5。院级加年级不超过 0.5" },
+        { q: "学习竞赛", t: "国家级3/2.5/2，省级2/1.5/1，校级1/0.8/0.5，院级0.5/0.3/0.1。同项目不同级别取最高；特等奖按一等奖" },
+        { q: "论文 / 专利 / 六级 / 科研", t: "论文仅第一作者，核心3/一般1；科研国家3/省2/校1；授权发明2/实用新型1；六级仅通过当学年0.5。同成果不同奖取最高" },
+        { q: "素质拓展", t: "社会工作、精神文明、宿舍、文体、竞赛、科研、创业合计≤5，再加基本分≤1；仅通过审核记录计入" },
+        { q: "奖学金名额", t: "国家奖学金 1，国家励志奖学金 3，校一等 2，校二等 4，校三等 11。按平均学分绩点排序。警告及以上处分不参评。国家励志奖学金限已认定困难学生" },
+        { q: "驳回", t: "级别不符、材料不清、不在加分目录、重复申报、超过封顶" },
+        { q: "转专业", t: "采用总表绩点。申报绩点经班委、年级委通过后替换" },
+        { q: "通报表扬导入", t: "年级 0.2，学院 0.5。导入后状态为待班委" }
+      ];
+
+      RULES.push(
+        { q: "德育 / 健康 / 美育 / 劳动", t: "德育十项按等级合计15；健康体测2+锻炼3；美育2.5+2.5；劳动观念2.5+劳动表现2.5。未填不预选等级。德育互评单列参考。" },
+        { q: "劳动观念权限", t: "由寝室长提供评分，班委核验录入评定等级；学生只读。其他学生自评经班委、年级委审核后计入。" },
+        { q: "创业经营", t: "园区注册法人股权1，营业2，扶持1，省/国家高新4/5，融资3，上市3/4/5，先进个人2/3/4；需创业学院认定" },
+        { q: "处罚扣分", t: "年级/学院/学校通报0.2/0.5/1；警告2、严重警告4、记过6、留校察看8。同类型只计一次，不同类型相加；警告及以上不参评。导员维护，学生可异议。" },
+        { q: "综合总分", t: "绩点折算科学文化70 + 德育15 + 健康5 + 美育5 + 劳动5 + 素质拓展6 − 处罚，满分106，保留两位小数" }
+      );
+      var account = window.AppAuth.restore(sessionStorage);
+      var state = load();
+      var ui = { role: account ? account.role : "", stu: account && account.studentId ? account.studentId : INFO.students[0].id, tab: "gpa", page: 1, pageSize: 10, searches: {} };
+      var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6.5 3.5H7z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M14 3.5V8.5h5"/></svg>';
+      var HOME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1v-8.8z"/></svg>';
+
+      function seed() {
+        return {
+          awards: [
+            award("S02", "学习竞赛", "校级", "一等奖", "学科竞赛", true, "证书.png", false, "学生", "待班委"),
+            award("S02", "学习竞赛", "校级", "一等奖", "学科竞赛", true, "证书-再次.png", true, "学生", "待班委"),
+            award("S08", "体育比赛", "院级", "一等奖", "院运动会", false, "秩序册.png", false, "学生", "通过")
+          ],
+          base: {},
+          hardship: {},
+          discipline: {},
+          notice: ""
+        };
+      }
+      function award(studentId, category, level, rank, title, lead, fileName, duplicate, source, status) {
+        return {
+          id: "A" + Math.random().toString(36).slice(2, 8),
+          studentId: studentId, category: category, level: level, rank: rank, title: title,
+          lead: lead, fileName: fileName, duplicate: duplicate, source: source, status: status,
+          reason: "", trail: [{ at: "初始", actor: source, action: "进入" + status }]
+        };
+      }
+      function load() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) { }
+        return seed();
+      }
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+      function student(id) { return INFO.students.filter(function (s) { return s.id === id; })[0]; }
+      function gpaDiff(s) { return Math.abs(Number(s.gpa) - Number(s.gpaSheet)) > 0.001; }
+      function transferAward(s) {
+        var list = state.awards.filter(function (a) { return a.studentId === s.id && a.category === "转专业绩点" && a.status === "通过"; });
+        return list.length ? list[0] : null;
+      }
+      function effectiveGpa(s) {
+        var done = transferAward(s);
+        return done ? Number(done.declaredGpa) : Number(s.gpa);
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function catOf(id) { return CATS.filter(function (c) { return c.id === id; })[0]; }
+      function baseOf(id) { return state.base[id] || [false, false, false, false, false]; }
+      function passedOf(id) { return state.awards.filter(function (a) { return a.studentId === id && a.status === "通过"; }); }
+      function summaryOf(id) { return ZC.summarize(baseOf(id), passedOf(id)); }
+
+      function options(list, placeholder) {
+        var html = placeholder ? '<option value="">' + esc(placeholder) + "</option>" : "";
+        list.forEach(function (x) { html += '<option value="' + esc(x) + '">' + esc(x) + "</option>"; });
+        return html;
+      }
+
+      function tabName() {
+        var hit = TABS.filter(function (t) { return t[0] === ui.tab; })[0];
+        return hit ? hit[1] : "";
+      }
+      function slicePage(list) {
+        var size = ui.pageSize;
+        var pages = Math.max(1, Math.ceil(list.length / size));
+        if (ui.page > pages) ui.page = pages;
+        if (ui.page < 1) ui.page = 1;
+        var start = (ui.page - 1) * size;
+        return { rows: list.slice(start, start + size), start: start, total: list.length, pages: pages };
+      }
+      function pagerHtml(meta) {
+        var from = meta.total ? meta.start + 1 : 0;
+        var to = meta.start + meta.rows.length;
+        var sizes = [10, 20, 50].map(function (n) {
+          return '<option value="' + n + '"' + (n === ui.pageSize ? " selected" : "") + ">" + n + "</option>";
+        }).join("");
+        var btns = '<button type="button" class="pg" data-page="prev"' + (ui.page <= 1 ? " disabled" : "") + ">‹</button>";
+        for (var i = 1; i <= meta.pages; i++) {
+          btns += '<button type="button" class="pg' + (i === ui.page ? " on" : "") + '" data-page="' + i + '">' + i + "</button>";
+        }
+        btns += '<button type="button" class="pg" data-page="next"' + (ui.page >= meta.pages ? " disabled" : "") + ">›</button>";
+        return '<div class="pager"><select id="pageSize">' + sizes + '</select><span>显示 ' + from + " 到 " + to + " 条，共 " + meta.total + ' 条数据</span><div class="pg-btns">' + btns + "</div></div>";
+      }
+      function emptyRow(cols) {
+        return '<tr><td class="empty" colspan="' + cols + '">暂无数据</td></tr>';
+      }
+      function render() {
+        document.getElementById("loginPage").hidden = !!account;
+        document.getElementById("workspace").hidden = !account;
+        if (!account) { document.getElementById("main").innerHTML = ""; return; }
+        document.getElementById("currentIdentity").textContent = account.name + " · " + account.role;
+        document.getElementById("reset").hidden = ui.role !== "导员";
+        document.getElementById("pageTitle").textContent = tabName();
+        document.getElementById("crumb").innerHTML = HOME + "<span>综测核算</span><span>›</span><span>" + esc(tabName()) + "</span>";
+        document.getElementById("nav").innerHTML = TABS.map(function (t) {
+          return '<button type="button" data-tab="' + t[0] + '" class="' + (ui.tab === t[0] ? "on" : "") + '">' + ICON + t[1] + "</button>";
+        }).join("");
+        var views = { gpa: viewGpa, apply: viewApply, review: viewReview, rules: viewRules, quota: viewQuota };
+        document.getElementById("main").innerHTML = views[ui.tab]();
+        if (ui.tab === "rules") document.getElementById("hits").innerHTML = ruleHits(document.getElementById("q").value);
+        if (ui.tab === "apply" && document.getElementById("cat")) syncCatFields();
+      }
+
+      function transferState(s) {
+        var list = state.awards.filter(function (a) { return a.studentId === s.id && a.category === "转专业绩点"; });
+        if (!list.length) return "—";
+        var a = list[0];
+        if (a.status === "通过") return a.declaredGpa;
+        return a.status;
+      }
+      function searchBar(placeholder) {
+        if (ui.role !== "导员") return "";
+        return '<div class="toolbar"><input class="search" id="tableSearch" type="text" aria-label="搜索' + esc(tabName()) + '" placeholder="' + esc(placeholder) + '" value="' + esc(ui.searches[ui.tab] || "") + '"></div>';
+      }
+      function matchesSearch(values) {
+        var q = ui.role === "导员" ? (ui.searches[ui.tab] || "").trim().toLowerCase() : "";
+        return !q || values.join(" ").toLowerCase().indexOf(q) >= 0;
+      }
+      function viewGpa() {
+        var people = ui.role === "学生" ? [student(ui.stu)] : INFO.students;
+        var meta = slicePage(people.filter(function (s) { return matchesSearch([s.name]); }));
+        var rows = meta.rows.map(function (s, i) {
+          var used = effectiveGpa(s);
+          var sheet = gpaDiff(s) ? '<span class="danger">' + s.gpaSheet + "</span>" : String(s.gpaSheet);
+          return "<tr><td>" + (meta.start + i + 1) + "</td><td>" + esc(s.name) + "</td><td>" + s.gpa + "</td><td>" + sheet + "</td><td>" + used + "</td><td>" + ZC.academic(used) + "</td><td>" + esc(transferState(s)) + "</td></tr>";
+        }).join("") || emptyRow(7);
+        var form = "";
+        if (ui.role === "学生") {
+          var pending = state.awards.some(function (a) { return a.studentId === ui.stu && a.category === "转专业绩点" && (a.status === "待班委" || a.status === "待年级委"); });
+          form = '<div class="toolbar"><label>转专业绩点 <input id="newGpa" type="text" placeholder="0–5"></label><label>成绩单 <input id="gpaFile" type="file"></label><button type="button" class="primary" id="submitTransfer"' + (pending ? " disabled" : "") + ">提交</button></div>";
+        }
+        return searchBar("搜索姓名") + form + '<table><thead><tr><th>序号</th><th>姓名</th><th>总表绩点</th><th>绩点表</th><th>采用绩点</th><th>科学文化</th><th>转专业</th></tr></thead><tbody>' + rows + "</tbody></table>" + pagerHtml(meta);
+      }
+
+      function awardOps(a) {
+        if (ui.role === "学生" && ui.stu === a.studentId && !a.applicationKey && ["处罚扣分", "劳动观念", "德育互评"].indexOf(a.category) < 0 && (a.status === "通过" || a.status === "驳回")) {
+          return '<button type="button" class="link" data-object="' + a.id + '">再次提交</button>';
+        }
+        if ((ui.role === "班委" && a.status === "待班委") || (ui.role === "年级委" && a.status === "待年级委")) {
+          return '<select data-reason="' + a.id + '">' + options(REASONS, "驳回理由") + '</select><button type="button" class="link" data-pass="' + a.id + '">通过</button><button type="button" class="link danger" data-reject="' + a.id + '">驳回</button>';
+        }
+        return "";
+      }
+      function awardRows(list, meta) {
+        return meta.rows.map(function (a, i) {
+          var s = student(a.studentId);
+          var transfer = a.category === "转专业绩点";
+          var pts = transfer ? ZC.academic(a.declaredGpa) : ZC.itemPoints(a);
+          var status = esc(a.status);
+          if (a.duplicate) status += ' <span class="danger">重复</span>';
+          if (a.reason) status += " " + esc(a.reason);
+          var detail = transfer ? esc(a.declaredGpa) : esc([a.level, a.rank, a.title].filter(Boolean).join(" / "));
+          return "<tr><td>" + (meta.start + i + 1) + "</td><td>" + esc(s.name) + "</td><td>" + esc(transfer ? "转专业绩点" : a.category) + "</td><td>" + detail + "</td><td class=\"status\">" + status + "</td><td>" + pts + "</td><td>" + (a.attachments && a.attachments.length ? a.attachments.map(function (f) { return '<button type="button" class="link" data-file="' + esc(f.id) + '">' + esc(f.name) + '</button>'; }).join(" ") : esc(a.fileName || "—")) + '</td><td class="ops">' + '<button type="button" class="link" data-details="' + esc(a.id) + '">明细</button>' + awardOps(a) + "</td></tr>";
+        }).join("") || emptyRow(8);
+      }
+      function awardTable(list) {
+        var meta = slicePage(list);
+        return '<table><thead><tr><th>序号</th><th>姓名</th><th>类别</th><th>内容</th><th>状态</th><th>分值</th><th>佐证</th><th>操作</th></tr></thead><tbody>' + awardRows(list, meta) + "</tbody></table>" + pagerHtml(meta);
+      }
+      function viewCounselor() {
+        var imported = state.awards.filter(function (a) { return a.source === "导员导入"; });
+        var msg = state.notice ? '<span class="stat" id="recognizeMsg">' + esc(state.notice) + "</span>" : '<span class="stat" id="recognizeMsg"></span>';
+        return '<div class="toolbar"><input id="noticeFile" type="file" accept=".pdf,image/*"><button type="button" class="primary" id="doRecognize">识别并申报</button>' + msg + "</div>" + awardTable(imported);
+      }
+      function viewApply() { return application.render(); }
+
+      function viewReview() {
+        var list = state.awards.filter(function (a) {
+          if (ui.role === "学生") return a.studentId === ui.stu;
+          if (ui.role === "班委") return a.status === "待班委";
+          if (ui.role === "年级委") return a.status === "待年级委";
+          return true;
+        });
+        list = list.filter(function (a) {
+          return matchesSearch([student(a.studentId).name, a.category, a.level, a.rank, a.title, a.status, a.reason, a.duplicate ? "重复" : ""]);
+        });
+        return searchBar("搜索姓名、类别、内容或状态") + awardTable(list);
+      }
+
+      function viewRules() {
+        return '<div class="toolbar"><input class="search" id="q" type="text" placeholder="关键词" value="' + esc(ui.q || "") + '"></div><table><thead><tr><th>序号</th><th>项目</th><th>分值</th></tr></thead><tbody id="hits"></tbody></table><div id="rulePager"></div>';
+      }
+      function ruleHits(q) {
+        q = (q || "").trim();
+        var rows = RULES.filter(function (r) { return !q || (r.q + r.t).indexOf(q) >= 0; });
+        var meta = slicePage(rows);
+        var pager = document.getElementById("rulePager");
+        if (pager) pager.innerHTML = pagerHtml(meta);
+        return meta.rows.map(function (r, i) {
+          return "<tr><td>" + (meta.start + i + 1) + "</td><td>" + esc(r.q) + '</td><td class="rule">' + esc(r.t) + "</td></tr>";
+        }).join("") || emptyRow(3);
+      }
+
+      function assignQuota() {
+        var ranked = INFO.students.slice().sort(function (a, b) { return effectiveGpa(b) - effectiveGpa(a) || a.row - b.row; });
+        var result = {};
+        ranked.forEach(function (s) { result[s.id] = (state.discipline[s.id] || summaryOf(s.id).disqualified) ? "不符合" : ""; });
+        var rest = ranked.filter(function (s) { return !state.discipline[s.id] && !summaryOf(s.id).disqualified; });
+        function take(label, n, pool) {
+          var got = [];
+          pool.slice().forEach(function (s) {
+            if (got.length >= n) return;
+            if (result[s.id]) return;
+            result[s.id] = label;
+            got.push(s);
+          });
+          return got.length;
+        }
+        take("国家奖学金候选人", INFO.quota["国家奖学金"], rest);
+        var hard = rest.filter(function (s) { return state.hardship[s.id]; });
+        var nHard = take("国家励志奖学金候选人", INFO.quota["国家励志奖学金"], hard);
+        take("校一等奖学金候选人", INFO.quota["校一等奖学金"], rest);
+        take("校二等奖学金候选人", INFO.quota["校二等奖学金"], rest);
+        take("校三等奖学金候选人", INFO.quota["校三等奖学金"], rest);
+        var backups = 0;
+        rest.forEach(function (s) {
+          if (result[s.id] || backups >= 3) return;
+          result[s.id] = "候补";
+          backups += 1;
+        });
+        rest.forEach(function (s) { if (!result[s.id]) result[s.id] = "—"; });
+        return { result: result, ranked: ranked, hardshipFilled: nHard };
+      }
+
+      function viewQuota() {
+        var pack = assignQuota();
+        var meta = slicePage(pack.ranked.filter(function (s) { return matchesSearch([s.name, pack.result[s.id]]); }));
+        var body = meta.rows.map(function (s, i) {
+          var sum = summaryOf(s.id);
+          var mark = "";
+          if (ui.role === "导员") {
+            mark = '<button type="button" class="link" data-hard="' + s.id + '">' + (state.hardship[s.id] ? "取消困难认定" : "困难认定") + '</button><button type="button" class="link" data-disc="' + s.id + '">' + (state.discipline[s.id] ? "取消处分" : "处分") + "</button>";
+          }
+          var used = effectiveGpa(s);
+          return "<tr><td>" + (meta.start + i + 1) + "</td><td>" + esc(s.name) + "</td><td>" + used + "</td><td>" + ZC.academic(used) + "</td><td>" + sum.extension + "</td><td>" + esc(pack.result[s.id]) + '</td><td class="ops">' + mark + "</td></tr>";
+        }).join("") || emptyRow(7);
+        return searchBar("搜索姓名或奖学金结果") + '<table><thead><tr><th>序号</th><th>姓名</th><th>绩点</th><th>科学文化</th><th>素质拓展</th><th>结果</th><th>操作</th></tr></thead><tbody>' + body + "</tbody></table>" + pagerHtml(meta);
+      }
+
+      function refreshPreview() {
+        var el = document.getElementById("preview");
+        if (!el) return;
+        var cat = catOf(document.getElementById("cat").value);
+        var draft = {
+          category: cat.id,
+          level: document.getElementById("level").value,
+          rank: document.getElementById("rank").value,
+          lead: document.getElementById("lead").checked,
+          status: "待班委"
+        };
+        el.textContent = ZC.itemPoints(draft);
+      }
+      function syncCatFields() {
+        var cat = catOf(document.getElementById("cat").value);
+        var level = document.getElementById("level");
+        var rank = document.getElementById("rank");
+        level.innerHTML = options(cat.levels);
+        rank.innerHTML = options(cat.ranks);
+        level.parentElement.style.display = cat.levels.length ? "" : "none";
+        rank.parentElement.style.display = cat.ranks.length ? "" : "none";
+        document.getElementById("leadWrap").style.display = cat.lead ? "" : "none";
+        document.getElementById("leadText").textContent = cat.leadLabel || "主力";
+        refreshPreview();
+      }
+
+      function submitAward() {
+        var cat = catOf(document.getElementById("cat").value);
+        var title = document.getElementById("title").value.trim();
+        var file = document.getElementById("file").files[0];
+        if (!cat.titleOptional && !title) { window.alert("请填写名称"); return; }
+        if (!file) { window.alert("请上传佐证"); return; }
+        if (!cat.titleOptional && title.length < 2) { window.alert("请填写名称"); return; }
+        var sid = ui.stu;
+        var norm = (title || cat.id).replace(/\s/g, "");
+        var dup = state.awards.some(function (a) {
+          return a.studentId === sid && a.status !== "驳回" && a.category === cat.id && (a.title || "").replace(/\s/g, "") === norm;
+        });
+        if (dup && !window.confirm("已有相同名称，仍要提交？")) return;
+        state.awards.unshift({
+          id: "A" + Math.random().toString(36).slice(2, 8),
+          studentId: sid, category: cat.id, level: document.getElementById("level").value,
+          rank: document.getElementById("rank").value, title: title || cat.id,
+          lead: document.getElementById("lead").checked, fileName: file.name,
+          duplicate: dup, source: "学生", status: "待班委", reason: "",
+          trail: [{ at: now(), actor: student(sid).name, action: "提交" + (dup ? "，标为重复" : "") }]
+        });
+        save(); render();
+      }
+
+      function submitTransfer() {
+        var g = Number(document.getElementById("newGpa").value);
+        var file = document.getElementById("gpaFile").files[0];
+        if (!(g >= 0 && g <= 5)) { window.alert("绩点须在 0 到 5 之间"); return; }
+        if (!file) { window.alert("请上传成绩单"); return; }
+        state.awards.unshift({
+          id: "A" + Math.random().toString(36).slice(2, 8),
+          studentId: ui.stu, category: "转专业绩点", level: "", rank: "", title: "转专业后绩点",
+          declaredGpa: Math.round(g * 1000) / 1000, lead: false, fileName: file.name,
+          duplicate: false, source: "学生", status: "待班委", reason: "",
+          trail: [{ at: now(), actor: student(ui.stu).name, action: "申报转专业绩点 " + g }]
+        });
+        save(); render();
+      }
+      function recognizeNotice() {
+        if (location.protocol === "file:" || !/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname)) {
+          state.notice = "在线版不支持自动识别，请在本机运行 server.py 后使用，或手动录入。";
+          save(); render(); return;
+        }
+        var input = document.getElementById("noticeFile");
+        var file = input.files[0];
+        if (!file) { window.alert("请选择文件"); return; }
+        var body = new FormData();
+        body.append("file", file);
+        state.notice = "正在识别…";
+        save();
+        document.getElementById("recognizeMsg").textContent = state.notice;
+        fetch("/api/recognize", { method: "POST", body: body }).then(function (res) { return res.json(); }).then(function (data) {
+          if (!data.ok) { state.notice = "未识别"; save(); render(); return; }
+          var added = 0;
+          data.ids.forEach(function (id) {
+            var exists = state.awards.some(function (a) {
+              return a.studentId === id && a.category === "通报表扬" && a.level === data.level && a.title === data.title && a.status !== "驳回";
+            });
+            if (exists) return;
+            state.awards.unshift({
+              id: "A" + Math.random().toString(36).slice(2, 8),
+              studentId: id, category: "通报表扬", level: data.level, rank: "", title: data.title,
+              lead: false, fileName: file.name, duplicate: false, source: "导员导入", status: "待班委", reason: "",
+              trail: [{ at: now(), actor: "导员", action: "上传文件后识别申报" }]
+            });
+            added += 1;
+          });
+          state.notice = added ? ("已申报 " + added) : "未新增";
+          save(); render();
+        }).catch(function () {
+          state.notice = "识别失败";
+          save(); render();
+        });
+      }
+      function now() {
+        var d = new Date();
+        function z(n) { return (n < 10 ? "0" : "") + n; }
+        return z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+      }
+      function findAward(id) { return state.awards.filter(function (a) { return a.id === id; })[0]; }
+
+      document.getElementById("loginForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var username = document.getElementById("loginUsername");
+        var password = document.getElementById("loginPassword");
+        account = window.AppAuth.login(username.value, password.value, sessionStorage);
+        if (!account) {
+          document.getElementById("loginError").textContent = "账号或密码不正确，请重新输入。";
+          password.value = ""; password.focus(); return;
+        }
+        document.getElementById("loginError").textContent = "";
+        password.value = "";
+        ui.role = account.role; ui.stu = account.studentId || INFO.students[0].id;
+        ui.tab = "gpa"; ui.page = 1; ui.searches = {};
+        render();
+      });
+      document.getElementById("logout").addEventListener("click", function () {
+        window.AppAuth.logout(sessionStorage); account = null; ui.role = "";
+        document.querySelectorAll("dialog").forEach(function (dialog) { dialog.remove(); });
+        var message = document.getElementById("applicationMessage"); if (message) message.remove();
+        document.getElementById("loginForm").reset();
+        document.getElementById("loginError").textContent = "";
+        render(); document.getElementById("loginUsername").focus();
+      });
+      document.getElementById("reset").addEventListener("click", function () { if (ui.role !== "导员") return; state = seed(); save(); ui.page = 1; render(); });
+      document.getElementById("nav").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var t = btn.getAttribute("data-tab");
+        if (!t) return;
+        ui.tab = t;
+        ui.page = 1;
+        render();
+      });
+      document.getElementById("main").addEventListener("change", function (e) {
+        if (e.target.id === "pageSize") { ui.pageSize = Number(e.target.value); ui.page = 1; render(); return; }
+        if (e.target.id === "q") { ui.q = e.target.value; ui.page = 1; document.getElementById("hits").innerHTML = ruleHits(e.target.value); return; }
+        if (e.target.id === "cat") syncCatFields();
+        if (e.target.id === "level" || e.target.id === "rank" || e.target.id === "lead") refreshPreview();
+        if (e.target.getAttribute("data-base") != null && ui.role === "学生") {
+          var flags = baseOf(ui.stu).slice();
+          flags[Number(e.target.getAttribute("data-base"))] = e.target.checked;
+          state.base[ui.stu] = flags;
+          save(); render(); syncCatFields();
+        }
+      });
+      document.getElementById("main").addEventListener("input", function (e) {
+        if (e.target.id === "q") { ui.q = e.target.value; ui.page = 1; document.getElementById("hits").innerHTML = ruleHits(e.target.value); }
+        if (e.target.id === "tableSearch") {
+          var start = e.target.selectionStart;
+          var end = e.target.selectionEnd;
+          ui.searches[ui.tab] = e.target.value;
+          ui.page = 1;
+          if (e.isComposing) return;
+          render();
+          var input = document.getElementById("tableSearch");
+          input.focus();
+          input.setSelectionRange(start, end);
+        }
+      });
+      document.getElementById("main").addEventListener("compositionend", function (e) {
+        if (e.target.id === "tableSearch") e.target.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      document.getElementById("main").addEventListener("click", function (e) {
+        var t = e.target;
+        var pageBtn = t.closest ? t.closest("[data-page]") : null;
+        if (pageBtn) {
+          var p = pageBtn.getAttribute("data-page");
+          if (pageBtn.disabled) return;
+          if (p === "prev") ui.page -= 1;
+          else if (p === "next") ui.page += 1;
+          else ui.page = Number(p);
+          render();
+          return;
+        }
+        if (t.id === "submitAward") submitAward();
+        if (t.id === "submitTransfer") submitTransfer();
+        if (t.id === "doRecognize") recognizeNotice();
+        var pass = t.getAttribute("data-pass");
+        var reject = t.getAttribute("data-reject");
+        var objectId = t.getAttribute("data-object");
+        var hard = t.getAttribute("data-hard");
+        var disc = t.getAttribute("data-disc");
+        if (pass) {
+          var a = findAward(pass);
+          a.status = ui.role === "班委" ? "待年级委" : "通过";
+          a.reason = "";
+          a.trail.push({ at: now(), actor: ui.role, action: a.status === "通过" ? (a.category === "转专业绩点" ? "通过，改用申报绩点" : "通过并计分") : "通过，转年级委" });
+          save(); render();
+        }
+        if (reject) {
+          var reason = document.querySelector('[data-reason="' + reject + '"]').value;
+          if (!reason) { window.alert("请选择驳回理由"); return; }
+          var b = findAward(reject);
+          b.status = "驳回"; b.reason = reason;
+          b.trail.push({ at: now(), actor: ui.role, action: "驳回", note: reason });
+          save(); render();
+        }
+        if (objectId) {
+          var c = findAward(objectId);
+          c.status = c.status === "通过" || (c.trail || []).some(function (x) { return x.actor === "年级委"; }) ? "待年级委" : "待班委";
+          c.trail.push({ at: now(), actor: student(c.studentId).name, action: "异议，再次提交" });
+          save(); render();
+        }
+        if (hard) { state.hardship[hard] = !state.hardship[hard]; save(); render(); }
+        if (disc) { state.discipline[disc] = !state.discipline[disc]; save(); render(); }
+      });
+
+      var application = window.createApplication({
+        state: function () { return state; }, ui: ui, students: INFO.students,
+        esc: esc, save: save, render: render, student: student, now: now,
+        academic: function (id) { return ZC.academic(effectiveGpa(student(id))); },
+        counselor: viewCounselor
+      });
+      render();
+    })();
+
+  </script>
+
+  <!-- ===== AI 答疑悬浮球 + 面板 ===== -->
+  <div id="aiFloat" class="ai-float pulse" title="AI 答疑" aria-label="AI 答疑">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <!-- 聊天气泡 -->
+      <path
+        d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9.5L6 19.5V16H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 4Z"
+        fill="#fff" />
+      <!-- 问号 -->
+      <path
+        d="M12 7.5c1.4 0 2.5 1 2.5 2.3 0 1-.5 1.5-1.3 2.1-.7.5-1.2 1-1.2 1.8v.4h-.9v-.5c0-1 .5-1.6 1.3-2.1.7-.5 1.1-.9 1.1-1.7 0-.9-.6-1.5-1.5-1.5s-1.5.6-1.5 1.5H9.5C9.5 8.6 10.6 7.5 12 7.5Zm-.5 8.7a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Z"
+        fill="#2b5be6" />
+    </svg>
+  </div>
+
+  <div id="aiChat" class="ai-chat hidden">
+    <div class="ai-chat-head">
+      <div class="ai-logo">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2a5 5 0 0 0-5 5c0 1.2.4 2.3 1.1 3.2C6.4 11.3 5 13 5 15v2c0 1.1.9 2 2 2h3v2h4v-2h3c1.1 0 2-.9 2-2v-2c0-2-1.4-3.7-3.1-4.8A5 5 0 0 0 12 2z" />
+        </svg>
+      </div>
+      <span>综测 AI 答疑</span>
+      <button class="ai-close" id="aiClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs"></div>
+    <div class="ai-quick" id="aiQuick">
+      <button data-q="综测成绩怎么计算？">综测怎么计算？</button>
+      <button data-q="通报表扬怎么加分？">通报表扬加分？</button>
+      <button data-q="挂科会影响综测吗？">挂科影响综测吗？</button>
+      <button data-q="综测排名有什么用？">综测排名的作用</button>
+    </div>
+    <div class="ai-input-row">
+      <textarea id="aiInput" placeholder="问问综测相关的问题…" rows="1"></textarea>
+      <button id="aiSend" aria-label="发送">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ==== 配置 ====
+      // TODO: 用户提供 API key 后，把下面这行替换成真实 key，再把 useMock 设为 false
+      const DEEPSEEK_API_KEY = "";
+      const DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions";
+      const DEEPSEEK_MODEL = "deepseek-chat";
+      const useMock = false;
+
+      // ==== 元素 ====
+      const float = document.getElementById("aiFloat");
+      const chat = document.getElementById("aiChat");
+      const close = document.getElementById("aiClose");
+      const msgs = document.getElementById("aiMsgs");
+      const input = document.getElementById("aiInput");
+      const send = document.getElementById("aiSend");
+      const quick = document.getElementById("aiQuick");
+
+      // 必需节点一次性校验，缺一则退出（避免单点缺失导致模块失效）
+      if (!float || !chat || !close || !msgs || !input || !send || !quick) return;
+
+      // ==== 对话历史 + 系统提示 ====
+      const history = [];
+      const SYSTEM_PROMPT = "你是【金融科技鲲鹏2501班（经济学院，2025-2026学年）】综测核算系统的专属答疑助手。回答必须以本平台的**实际计算规则**为准，不能用通用综测知识。下面是本平台完整规则：\n\n"
+        + "【综合总分 = 学业成绩(70%) + 非学业成绩】\n\n"
+        + "① 学业成绩（权重70，封顶70）：按 GPA 换算，公式 round2(min(max(((gpa-1)*10+60)*0.7, 0), 70))。GPA 越高分越高，封顶70。\n\n"
+        + "② 非学业成绩（= 思想道德 + 健康素质 + 美育素质 + 劳动素质 + 素质拓展基本分 + 加分项(封顶5) − 处罚扣分）\n\n"
+        + "思想道德（6项指标，A/B/C/D评分）：\n"
+        + "  指标1、3、5：A=2.0  B=1.7  C=1.2  D=0.5\n"
+        + "  指标2、4、6：A=1.0  B=0.8  C=0.6  D=0.3\n\n"
+        + "健康素质：体测等级（优秀=2 良好=1.5 合格=1 不合格=0）+ 体质等级（A=3 B=2.5 C=1.8 D=0.8）\n\n"
+        + "美育素质（每项）：A=2.5  B=2.1  C=1.5  D=0.7\n\n"
+        + "劳动素质（观念）：A=2.5  B=2.1  C=1.5  D=0.7\n\n"
+        + "素质拓展基本分：系统自动识别的基础达标项数 × 0.2 + 0.2，封顶1分。\n\n"
+        + "加分项（有封顶，最高5分），分多类：\n"
+        + "  荣誉称号：国家级4 省级3 校级2\n"
+        + "  通报表扬：校级1 学院/院级0.5 年级0.2\n"
+        + "  体育比赛/文艺活动：按等级×名次算分（国家级一等3、二等2.5、三等2；省级一等2、二等1.5、三等1；校级一等1、二等0.8、三等0.6；院级一等0.5、二等0.4、三等0.3；年级一等0.3、二等0.2、三等0.1）；团体项目非负责人/非主力 ×0.5\n"
+        + "  学习竞赛：国家级[3,2.5,2] 省级[2,1.5,1] 校级[1,0.8,0.5] 院级[0.5,0.3,0.1]（按一等奖/二等奖/三等奖）\n"
+        + "  学术论文：第一作者·核心期刊3分，第一作者·一般期刊1分\n"
+        + "  科研成果：国家级3 省级2 校级1\n"
+        + "  专利：授权·发明专利2，授权·实用新型1\n"
+        + "  英语六级：当年通过 0.5 分\n"
+        + "  社会工作：一档[1,0.8,0.6] 二档[0.8,0.6,0.4] 三档[0.6,0.4,0.3]（优秀/良好/合格），只取最高分\n"
+        + "  文明宿舍：校级标兵0.3 校级文明0.2 院级文明0.1，宿舍长额外+0.1，只取最高分\n"
+        + "  创业经营：按STARTUP数组0-11号不同档位给分\n\n"
+        + "精神文明分（从荣誉称号/通报表扬中筛选并封顶）：国家级/省级荣誉+校级通报表扬 → 不封顶；其余部分封顶2分。\n\n"
+        + "体育文体分：国家级/省级/校级 → 不封顶；院级/年级 → 封顶0.5分。\n\n"
+        + "处罚扣分（不同类型可叠加，类型去重后累加）：年级通报批评0.2 学院通报批评0.5 学校通报批评1 警告2 严重警告4 记过6 留校察看8\n\n"
+        + "一票否决：扣分 ≥ 警告（即≥2分）的同学，直接失去当年评优/奖学金资格。\n\n"
+        + "【奖学金名额（按综测排名）】\n"
+        + "  国家奖学金 1名；国家励志奖学金 3名；\n"
+        + "  校一等奖学金 2名；校二等奖学金 4名；校三等奖学金 11名。\n\n"
+        + "回答要求：\n"
+        + "  • 必须以本平台的具体规则为准，不要泛谈通用综测；\n"
+        + "  • 涉及分数计算时请按上面的公式/表格给出具体数值示例；\n"
+        + "  • 不要使用任何 Markdown 格式符号（不要 ** 加粗、不要 ## 标题、不要 - 或 * 列表、不要 ``` 代码块），直接输出纯文本，分点可用 ①②③ 或 1.2.3. 编号；\n"
+        + "  • 回答简洁、分点清晰、口语化、友善；\n"
+        + "  • 如果用户问的问题超出规则范围，如实告知即可。";
+
+
+
+      // ==== 悬浮球拖拽 + 靠边吸附 ====
+      let dragging = false, moved = false;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+
+      function setFloatPos(x, y) {
+        float.style.right = "auto";
+        float.style.bottom = "auto";
+        float.style.left = x + "px";
+        float.style.top = y + "px";
+      }
+      function snapFloat() {
+        const r = float.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const vw = window.innerWidth;
+        let targetX;
+        if (cx < vw / 2) {
+          targetX = 16; // 贴左
+        } else {
+          targetX = vw - r.width - 16; // 贴右
+        }
+        const targetY = Math.max(16, Math.min(window.innerHeight - r.height - 16, r.top));
+        float.style.transition = "left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1)";
+        setFloatPos(targetX, targetY);
+        setTimeout(() => float.style.transition = "", 320);
+      }
+      float.addEventListener("pointerdown", (e) => {
+        dragging = true; moved = false;
+        startX = e.clientX; startY = e.clientY;
+        const r = float.getBoundingClientRect();
+        origX = r.left; origY = r.top;
+        float.setPointerCapture(e.pointerId);
+        float.style.transition = "none";
+      });
+      float.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        setFloatPos(origX + dx, origY + dy);
+        keepChatNearFloat();
+      });
+      float.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        float.releasePointerCapture(e.pointerId);
+        if (moved) {
+          snapFloat();
+          setTimeout(keepChatNearFloat, 320);
+        } else {
+          // 没拖动 = 点击，展开答疑框
+          toggleChat();
+        }
+      });
+      float.addEventListener("pointercancel", () => { dragging = false; });
+
+      // ==== 答疑面板 ====
+      function keepChatNearFloat() {
+        const fr = float.getBoundingClientRect();
+        const vw = window.innerWidth;
+        let right = vw - fr.right; // float 右边到视口右边的距离
+        let bottom = window.innerHeight - fr.top + 8;
+        chat.style.right = right + "px";
+        chat.style.bottom = bottom + "px";
+        chat.style.left = chat.style.top = "auto";
+      }
+      function toggleChat() {
+        const isHidden = chat.classList.contains("hidden");
+        if (isHidden) {
+          keepChatNearFloat();
+          chat.classList.remove("hidden");
+          float.classList.remove("pulse");
+          setTimeout(() => input.focus(), 200);
+        } else {
+          chat.classList.add("hidden");
+        }
+      }
+      close.addEventListener("click", (e) => {
+        e.stopPropagation();
+        chat.classList.add("hidden");
+      });
+      // Esc 关闭
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !chat.classList.contains("hidden")) {
+          chat.classList.add("hidden");
+        }
+      });
+      // 快捷问题
+      quick.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-q]");
+        if (!btn) return;
+        if (chat.classList.contains("hidden")) toggleChat();
+        sendMsg(btn.dataset.q);
+      });
+
+      // ==== 消息渲染 ====
+      // 清洗 AI 回复中的 Markdown 符号（兜底保险）
+      function stripMd(t) {
+        return (t || "")
+          .replace(/```[\s\S]*?```/g, "")   // 代码块
+          .replace(/`([^`]+)`/g, "$1")      // 行内代码
+          .replace(/\*\*([^*]+)\*\*/g, "$1")// **加粗**
+          .replace(/\*([^*]+)\*/g, "$1")    // *斜体*
+          .replace(/\*\*\*([^*]+)\*\*\*/g, "$1") // ***粗斜***
+          .replace(/^#{1,6}\s+/gm, "")      // # 标题
+          .replace(/^[\-*+]\s+/gm, "")       // - * + 列表
+          .replace(/^\d+\.\s+/gm, "")        // 1. 有序列表（保留数字编号的话就不删，这里保留让模型输出的 1.2.3. 生效）
+          .replace(/^>\s+/gm, "")            // > 引用
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // [文字](链接) → 只留文字
+          .replace(/^---+$/gm, "");          // --- 分割线
+      }
+      function appendMsg(text, who) {
+        const div = document.createElement("div");
+        div.className = "ai-msg " + who;
+        div.textContent = stripMd(text);
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+        return div;
+      }
+      function appendLoading() {
+        const div = document.createElement("div");
+        div.className = "ai-msg loading";
+        div.innerHTML = "<span></span><span></span><span></span>";
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+        return div;
+      }
+      function removeLoading(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+
+      // ==== 发送 ====
+      function sendMsg(text) {
+        const q = (text || input.value || "").trim();
+        if (!q) return;
+        appendMsg(q, "user");
+        input.value = "";
+        input.style.height = "auto";
+        send.disabled = true;
+
+        const loading = appendLoading();
+
+        if (useMock) {
+          // 本地假数据（API key 未提供时使用）
+          setTimeout(() => {
+            removeLoading(loading);
+            appendMsg(mockReply(q), "ai");
+            send.disabled = false;
+          }, 600 + Math.random() * 400);
+        } else {
+          callDeepSeek(q).then(ans => {
+            removeLoading(loading);
+            appendMsg(ans, "ai");
+          }).catch(err => {
+            removeLoading(loading);
+            appendMsg("抱歉，AI 暂时没反应过来，稍后再试一下？\n(" + (err && err.message || "网络错误") + ")", "ai");
+          }).finally(() => {
+            send.disabled = false;
+          });
+        }
+      }
+      send.addEventListener("click", () => sendMsg());
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+      });
+      // 自适应高度
+      input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 120) + "px";
+      });
+
+      // ==== DeepSeek API ====
+      async function callDeepSeek(q) {
+        if (!DEEPSEEK_API_KEY) throw new Error("API key 未配置");
+        const msgs_api = [{ role: "system", content: SYSTEM_PROMPT }];
+        history.forEach(m => msgs_api.push(m));
+        msgs_api.push({ role: "user", content: q });
+
+        const resp = await fetch(DEEPSEEK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + DEEPSEEK_API_KEY
+          },
+          body: JSON.stringify({ model: DEEPSEEK_MODEL, messages: msgs_api, temperature: 0.7 })
+        });
+        if (!resp.ok) {
+          const t = await resp.text();
+          throw new Error("HTTP " + resp.status + " " + t.slice(0, 120));
+        }
+        const data = await resp.json();
+        const ans = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "（未返回内容）";
+        history.push({ role: "user", content: q });
+        history.push({ role: "assistant", content: ans });
+        return ans;
+      }
+
+      // ==== 本地 mock（key 未提供时的兜底） ====
+      function mockReply(q) {
+        const t = q.toLowerCase();
+        if (/怎么.*计算|怎么算|如何计算|公式/.test(q)) {
+          return "综测成绩一般由三部分加权：\n1. 学业成绩（通常 60%-70%）—— 以 GPA 或加权成绩为基础\n2. 品德表现（15%-25%）—— 日常行为、通报表扬/批评、志愿服务等\n3. 文体/能力加分（10%-20%）—— 竞赛、社团任职、证书等\n\n具体比例以你所在学院的《综测实施细则》为准，系统里也会自动按既定公式核算。";
+        }
+        if (/通报|表扬|加分/.test(q)) {
+          return "通报表扬的加分规则：\n• 年级通报表扬：加 0.2 分\n• 学院/院级通报表扬：加 0.5 分\n• 校级及以上一般更高，以学院文件为准\n\n系统支持上传通报的 PDF / 图片，会自动 OCR 识别姓名和通报级别，一键录入。";
+        }
+        if (/挂科|不及格|补考/.test(q)) {
+          return "挂科对综测通常有这些影响：\n① 该门课 GPA 按 0 计算，直接拉低学业成绩部分\n② 很多学院规定挂科后取消当年评奖评优资格\n③ 补考通过后有的学校会注明，有的不影响 GPA，但综测排名可能受限\n\n建议尽快补考通过，避免影响奖学金和保研资格。";
+        }
+        if (/排名|作用|干嘛/.test(q)) {
+          return "综测排名的用途：\n• 奖学金评定（基本都看综测排名）\n• 三好学生、优秀学生干部等荣誉\n• 部分学校保研/评优的参考指标\n• 入党积极分子考核参考\n• 用人单位有时也会关注\n\n综测 ≠ 纯学业成绩，它更全面地反映一个学生的综合素质。";
+        }
+        if (/你好|hi|hello/.test(t)) return "你好！我是综测 AI 助手 🤖 有关于综测计算、加分规则、通报识别之类的问题都可以问我～";
+        return "我目前主要回答综测相关的问题，比如综测怎么算、通报表扬怎么加分、挂科有什么影响、综测排名有什么用等等。你可以试试点击下面的快捷问题，或者直接输入你的疑问 😊";
+      }
+
+      // ==== 初始化欢迎语 ====
+      appendMsg("你好！我是综测 AI 助手 🤖 有什么关于综测的问题都可以问我～", "ai");
+
+      // 初始位置
+      keepChatNearFloat();
+    })();
+  </script>
+</body>
+
+</html>
